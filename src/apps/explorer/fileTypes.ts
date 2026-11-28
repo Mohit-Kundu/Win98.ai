@@ -1,5 +1,7 @@
 import type { IconName } from '../../desktop/icons';
 import type { NodeRecord } from '../../actions/vfsHooks';
+import { shortcutName } from '../../actions/appShortcuts';
+import { listApps } from '../../desktop/appRegistry';
 
 const TYPE_LABELS: Record<string, string> = {
   png: 'PNG Image',
@@ -18,10 +20,15 @@ export function typeLabel(node: Pick<NodeRecord, 'kind' | 'ext'>): string {
   return TYPE_LABELS[ext] ?? (ext ? `${ext.toUpperCase()} File` : 'File');
 }
 
-export function iconFor(node: Pick<NodeRecord, 'kind' | 'ext'>): IconName {
+/** Application shortcuts (.lnk) use the icon of the app they point to, matching the desktop. */
+export function iconFor(node: Pick<NodeRecord, 'kind' | 'ext'> & { name?: string }): IconName {
   if (node.kind === 'folder') return 'folder';
   if (node.ext === 'png' || node.ext === 'jpg' || node.ext === 'jpeg') return 'paint';
-  if (node.ext === 'lnk') return 'app';
+  if (node.ext === 'lnk') {
+    const name = node.name?.toLowerCase();
+    const app = name ? listApps().find((a) => shortcutName(a.title).toLowerCase() === name) : undefined;
+    return app?.icon ?? 'app';
+  }
   return 'document';
 }
 

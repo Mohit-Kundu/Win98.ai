@@ -1,18 +1,7 @@
 import { useState } from 'react';
 import { useFolder } from '../../actions/vfsHooks';
 import { Icon, type IconName } from '../../desktop/icons';
-import { listApps } from '../../desktop/appRegistry';
-import { shortcutName } from '../../actions/appShortcuts';
 import { iconFor } from './fileTypes';
-
-/** Application shortcuts use their desktop icon; other files use the type icon. */
-function treeIconFor(node: Parameters<typeof iconFor>[0] & { name: string }) {
-  if (node.ext === 'lnk') {
-    const app = listApps().find((a) => shortcutName(a.title).toLowerCase() === node.name.toLowerCase());
-    if (app) return app.icon;
-  }
-  return iconFor(node);
-}
 
 function TreeNode({ id, name, selectedId, onSelect, defaultOpen, icon = 'folder' }: {
   icon?: IconName;
@@ -46,7 +35,7 @@ function TreeNode({ id, name, selectedId, onSelect, defaultOpen, icon = 'folder'
           {files.map((f) => (
             <li key={f.id} role="treeitem" aria-selected={false}>
               <span className="explorer-tree-file">
-                <Icon name={treeIconFor(f)} size={16} /> {f.name}
+                <Icon name={iconFor(f)} size={16} /> {f.name}
               </span>
             </li>
           ))}

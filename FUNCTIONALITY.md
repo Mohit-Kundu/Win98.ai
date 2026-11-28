@@ -9,6 +9,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Taskbar, Start menu and desktop icons (drag to rearrange; positions are saved). Right-click an icon for Open and Delete.
 - Applications cannot be deleted. Pressing Delete on a desktop icon, or choosing Delete from its menu, shows "System Applications cannot be deleted". Dragging an icon onto the Recycle Bin shows the same message and the icon returns to its place.
 - A Recycle Bin icon on the desktop shows whether the bin is empty or full.
+- Desktop, Start menu and Explorer icons are the Windows 98 set from windowsicons.alexmeub.com (PNGs in `public/icons`, mapped in `src/desktop/icons.tsx`).
 - Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
 
 ### Virtual file system
@@ -26,7 +27,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Deleted files are not searched, indexed, analyzed by AI or offered by "Organize with AI". The bin folder itself is hidden in Explorer.
 
 ### File Explorer
-- Folder tree (drive, folders and files, each with an icon; app shortcuts use their desktop icon) and file list.
+- Folder tree (drive, folders and files, each with an icon) and file list. App shortcuts (`.lnk`) use their desktop icon in the tree, file list, search results and Recycle Bin.
 - New folder, rename (F2), move, delete (Delete key, with confirmation; moves to the Recycle Bin), properties, open (Enter or double-click).
 - Shows `C:\Program Files` as read-only. Deleting an application shortcut there shows "System Applications cannot be deleted".
 - Upload files from the host machine, with an overwrite prompt.
