@@ -42,6 +42,18 @@ describe('desktop shell', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
+  it('hides apps registered with startMenu: false from the Start menu', () => {
+    registerApp({ id: 'test-hidden', title: 'Hidden', icon: 'app', component: Hello, fileExtensions: [], singleInstance: false, startMenu: false });
+    try {
+      render(<Desktop />);
+      fireEvent.click(screen.getByText('Start'));
+      const menu = within(screen.getByRole('menu'));
+      expect(menu.getByRole('menuitem', { name: 'Hello' })).toBeTruthy();
+      expect(menu.queryByRole('menuitem', { name: 'Hidden' })).toBeNull();
+    } finally {
+      unregisterApp('test-hidden');
+    }
+  });
   it('taskbar button restores and focuses a minimized window', () => {
     render(<Desktop />);
     let id = '';

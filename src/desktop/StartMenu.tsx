@@ -24,7 +24,7 @@ export function StartMenu({ onClose }: { onClose: () => void }) {
     };
   }, [onClose]);
 
-  const apps = listApps();
+  const apps = listApps().filter((a) => a.startMenu !== false);
   return (
     <div ref={ref} className="window start-menu" role="menu" aria-label="Start menu">
       <div className="start-banner" aria-hidden="true">

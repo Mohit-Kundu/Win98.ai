@@ -61,6 +61,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 
 ### PDF preview
 - Read-only view of PDF pages (up to 50 pages) rendered in a sandboxed frame.
+- Opens only from a PDF file; it has no desktop icon or Start menu entry.
 - Text extraction from PDFs for search and metadata.
 
 ### Clippy assistant

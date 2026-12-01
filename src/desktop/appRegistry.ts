@@ -17,6 +17,8 @@ export interface AppDefinition {
   singleInstance: boolean;
   /** Show a desktop icon. Defaults to true. */
   desktopIcon?: boolean;
+  /** List in the Start menu. Defaults to true. */
+  startMenu?: boolean;
 }
 
 const apps = new Map<AppId, AppDefinition>();

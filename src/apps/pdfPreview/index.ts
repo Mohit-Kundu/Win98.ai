@@ -11,5 +11,6 @@ export function registerPdfPreview(): void {
     fileExtensions: ['pdf'],
     singleInstance: false,
     desktopIcon: false,
+    startMenu: false,
   });
 }
