@@ -57,4 +57,6 @@ export interface OrchestratorResult {
   stoppedBy: StoppedBy;
   /** Set when stoppedBy is 'error'. */
   error?: { code: ErrorCode; message: string };
+  /** Set when a guardrail replaced the model's answer with a fixed refusal. */
+  refusal?: 'injection' | 'off_topic' | 'no_action';
 }

@@ -171,7 +171,8 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
     s.setLiveSteps(() => []);
     s.setRunning(false);
     s.setPhase('speaking');
-    const problem = finalLines.some((l) => l.status === 'failed' || l.status === 'declined') || result.stoppedBy === 'error';
+    const problem =
+      finalLines.some((l) => l.status === 'failed' || l.status === 'declined') || result.stoppedBy === 'error' || result.refusal !== undefined;
     if (problem) s.react('Alert');
     else if (result.stoppedBy === 'model_done' && finalLines.some((l) => l.status === 'ok')) s.react('Congratulate');
     speakTimer.current = setTimeout(() => useChatStore.getState().setPhase('idle'), SPEAK_MS);
