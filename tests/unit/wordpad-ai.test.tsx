@@ -64,7 +64,7 @@ describe('WordPad AI assistant', () => {
     pick('Rewrite');
     const panel = await screen.findByRole('region', { name: 'AI preview' });
     expect(calls).toEqual([{ mode: 'rewrite', text: 'beta' }]);
-    expect(within(panel).getByLabelText('AI result').textContent).toBe('[rewrite] beta');
+    expect(within(panel).getByLabelText('Rewritten content').textContent).toBe('[rewrite] beta');
     expect(h.getText()).toBe(ORIGINAL);
     fireEvent.click(within(panel).getByRole('button', { name: 'Reject' }));
     expect(screen.queryByRole('region', { name: 'AI preview' })).toBeNull();

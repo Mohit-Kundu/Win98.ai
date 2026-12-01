@@ -10,6 +10,15 @@ export const AI_MODES: ReadonlyArray<{ mode: TextTransformMode; label: string }>
   { mode: 'expand', label: 'Expand' },
 ];
 
+/** Heading for the AI output in the preview panel, named for what each mode produces. */
+export const RESULT_LABELS: Record<TextTransformMode, string> = {
+  generate: 'Generated content',
+  rewrite: 'Rewritten content',
+  summarize: 'Summary',
+  proofread: 'Proofread content',
+  expand: 'Expanded content',
+};
+
 export interface AiPreview {
   mode: TextTransformMode;
   /** The text that was sent, shown next to the result. */
@@ -194,8 +203,8 @@ export function PreviewPanel({
           </pre>
         </div>
         <div>
-          <div className="wp-ai-label">Result</div>
-          <pre className="wp-ai-text" aria-label="AI result">
+          <div className="wp-ai-label">{RESULT_LABELS[state.mode]}</div>
+          <pre className="wp-ai-text" aria-label={RESULT_LABELS[state.mode]}>
             {state.text}
           </pre>
         </div>

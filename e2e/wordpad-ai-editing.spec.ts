@@ -35,7 +35,7 @@ test('WordPad AI rewrite: preview, reject keeps text, accept changes only the se
     await expect(preview).toBeVisible();
     await expect(preview).toContainText('replaces the selection');
     await expect(preview.getByLabel('Original text')).toHaveText(P2);
-    await expect(preview.getByLabel('AI result')).toHaveText(`[rewritten] ${P2}`);
+    await expect(preview.getByLabel('Rewritten content')).toHaveText(`[rewritten] ${P2}`);
   };
 
   // Reject: document unchanged
