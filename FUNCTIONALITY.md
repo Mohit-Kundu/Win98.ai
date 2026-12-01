@@ -9,7 +9,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Taskbar, Start menu and desktop icons (drag to rearrange; positions are saved). Right-click an icon for Open and Delete.
 - Applications cannot be deleted. Pressing Delete on a desktop icon, or choosing Delete from its menu, shows "System Applications cannot be deleted". Dragging an icon onto the Recycle Bin shows the same message and the icon returns to its place.
 - A Recycle Bin icon on the desktop shows whether the bin is empty or full.
-- Desktop, Start menu and Explorer icons are the Windows 98 set from windowsicons.alexmeub.com (PNGs in `public/icons`, mapped in `src/desktop/icons.tsx`).
+- Desktop, Start menu and Explorer icons (folder, Paint, document, application, drive) come from the `react-old-icons` pack, mapped in `src/desktop/icons.tsx`. The Recycle Bin icons and Explorer toolbar icons are Windows 98 PNGs from windowsicons.alexmeub.com in `public/icons`. The Command Prompt and assistant icons are inline SVG.
 - Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
 
 ### Virtual file system

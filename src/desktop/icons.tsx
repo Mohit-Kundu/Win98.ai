@@ -1,4 +1,11 @@
-import type { ReactElement } from 'react';
+import type { ComponentType, ReactElement } from 'react';
+import {
+  Windows95Application,
+  Windows95TextFile,
+  Windows98Paint,
+  WindowsFolder,
+  WindowsHardDrive,
+} from 'react-old-icons';
 
 /** Small local retro icon set (inline SVG, no dependency). */
 export type IconName = 'folder' | 'paint' | 'document' | 'terminal' | 'assistant' | 'app' | 'recycleBinEmpty' | 'recycleBinFull' | 'drive';
@@ -76,7 +83,24 @@ const bitmaps: Partial<Record<IconName, string>> = {
   recycleBinFull: '/icons/recycle-full.png',
 };
 
+/** Icons taken from the react-old-icons pack; the rest use bitmaps or inline SVG. */
+const packIcons: Partial<Record<IconName, ComponentType<{ size?: number }>>> = {
+  folder: WindowsFolder,
+  paint: Windows98Paint,
+  document: Windows95TextFile,
+  app: Windows95Application,
+  drive: WindowsHardDrive,
+};
 export function Icon({ name, size = 32 }: { name: IconName; size?: number }) {
+  const Pack = packIcons[name];
+  if (Pack) {
+    // The pack sets alt to the icon name, which would leak into accessible names.
+    return (
+      <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+        <Pack size={size} />
+      </span>
+    );
+  }
   const src = bitmaps[name];
   if (src) {
     return (
