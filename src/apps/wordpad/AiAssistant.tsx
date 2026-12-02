@@ -19,6 +19,15 @@ export const RESULT_LABELS: Record<TextTransformMode, string> = {
   expand: 'Expanded content',
 };
 
+/** Progress text shown while a request runs, one verb per mode. */
+export const PROGRESS_LABELS: Record<TextTransformMode, string> = {
+  generate: 'Generating text...',
+  rewrite: 'Rewriting text...',
+  summarize: 'Summarizing text...',
+  proofread: 'Proofreading text...',
+  expand: 'Expanding text...',
+};
+
 export interface AiPreview {
   mode: TextTransformMode;
   /** The text that was sent, shown next to the result. */
@@ -193,7 +202,7 @@ export function PreviewPanel({
   if (state.phase === 'loading') {
     return (
       <div className="wp-ai-panel" role="status" aria-label="AI preview">
-        <span>Working on {state.mode}...</span>
+        <span>{PROGRESS_LABELS[state.mode]}</span>
         <button type="button" onClick={onReject}>
           Cancel
         </button>
