@@ -388,6 +388,9 @@ export function Paint({ windowId, launchArgs }: AppProps) {
       preserveObjectStacking: true,
     });
     canvasRef.current = c;
+    // Paint the white background now so the canvas isn't transparent/gray
+    // before the first interaction (keeps the crosshair cursor visible).
+    c.renderAll();
     historyRef.current = new HistoryStack(snapshot());
 
     c.on('path:created', (e) => {
@@ -475,6 +478,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
     const freehand = tool === 'pencil' || tool === 'brush' || tool === 'eraser';
     c.isDrawingMode = freehand;
     c.defaultCursor = tool === 'fill' ? 'cell' : 'crosshair';
+    c.freeDrawingCursor = c.defaultCursor;
     if (freehand) {
       const brush = new PencilBrush(c);
       brush.color = tool === 'eraser' ? '#ffffff' : color;

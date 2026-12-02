@@ -1,0 +1,227 @@
+{
+  "pbtResults": {
+    "2. Write preservation property tests (BEFORE implementing fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796190372917
+    },
+    "3.2 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796190454753
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189699803
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189704208
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189795031
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192256970
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192260392
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192296671
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189699924
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189797614
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190381769
+      }
+    ],
+    "3.1 Implement the fix": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189700020
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190384327
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190433473
+      },
+      {
+        "executionId": "3558854e-c523-4d55-af3f-83d80a4e24f2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796191929245
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192257177
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192350578
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192412178
+      }
+    ],
+    "3.2 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189700119
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190436043
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190460642
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192257272
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192414994
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192436147
+      }
+    ],
+    "3.3 Verify preservation tests still pass": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189700205
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190463248
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190945446
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192257361
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192438960
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192483625
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796189700300
+      },
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190947787
+      },
+      {
+        "executionId": "e0c1bb26-d21a-489c-881d-71f5b4285bbd",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796191667769
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192257440
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192486563
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192623667
+      }
+    ],
+    "3. Fix for Paint cursor dead zone near the toolbox": [
+      {
+        "executionId": "d96f9c60-82cd-48bb-8ca4-c1dd507f0bd2",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796190945564
+      }
+    ],
+    "2. Write preservation checks (BEFORE implementing fix)": [
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192257045
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192299755
+      },
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192347635
+      }
+    ],
+    "3. Fix for missing initial canvas render in Paint": [
+      {
+        "executionId": "55a07df3-45fa-4729-bfa2-681267ee7f2d",
+        "chatSessionId": "sess_acb7082f-3ae8-452e-acf4-f7cedb9f80e5",
+        "timestamp": 1796192483746
+      }
+    ]
+  }
+}

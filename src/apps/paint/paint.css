@@ -18,3 +18,5 @@
 .paint-ai-overlay { position: absolute; inset: 0; z-index: 10; background: rgba(192, 192, 192, 0.4); }
 
 .paint:focus { outline: none; }
+.paint, .paint-tools, .paint-size, .paint-surface { cursor: default; }
+.paint-surface .canvas-container { display: block; cursor: default; }
