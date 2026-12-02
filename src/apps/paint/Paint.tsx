@@ -578,7 +578,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
         <button type="button" onClick={() => setDialog({ kind: 'saveAs' })}>Save As...</button>
         <button type="button" disabled={!hist?.canUndo} onClick={() => void undo()}>Undo</button>
         <button type="button" disabled={!hist?.canRedo} onClick={() => void redo()}>Redo</button>
-        <button type="button" onClick={() => setAiOpen(true)}>AI Automate...</button>
+        <button type="button" onClick={() => setAiOpen(true)}>Generate...</button>
       </div>
       <div className="paint-main">
         <div className="paint-tools" role="toolbar" aria-label="Tools">
@@ -629,9 +629,9 @@ export function Paint({ windowId, launchArgs }: AppProps) {
       </div>
 
       {aiOpen && (
-        <div className="window paint-ai" role="dialog" aria-label="AI Automate">
+        <div className="window paint-ai" role="dialog" aria-label="Generate">
           <div className="title-bar">
-            <div className="title-bar-text">AI Automate</div>
+            <div className="title-bar-text">Generate</div>
           </div>
           <div className="window-body">
             <label htmlFor={`paint-ai-${windowId}`}>Describe the picture to draw:</label>

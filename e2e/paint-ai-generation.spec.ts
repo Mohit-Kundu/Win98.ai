@@ -15,8 +15,8 @@ test.describe('Paint AI generation', () => {
     const blank = await canvasDataUrl(canvas);
 
     // AI Automate: submit a prompt.
-    await paint.getByRole('button', { name: 'AI Automate...' }).click();
-    const ai = paint.getByRole('dialog', { name: 'AI Automate' });
+    await paint.getByRole('button', { name: 'Generate...' }).click();
+    const ai = paint.getByRole('dialog', { name: 'Generate' });
     await ai.getByRole('textbox').fill('a red apple on a table');
     await ai.getByRole('button', { name: 'Generate' }).click();
     await expect(ai).toBeHidden();
