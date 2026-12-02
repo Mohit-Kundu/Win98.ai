@@ -416,7 +416,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
   const canRedo = editor?.can().redo() ?? false;
 
   return (
-    <div className="wordpad" onKeyDown={onKeyDown}>
+    <div className={`wordpad${ai.state.phase === 'loading' ? ' ai-busy' : ''}`} onKeyDown={onKeyDown}>
       <div className="wp-menubar" role="menubar">
         <Menu label="File" open={menu === 'file'} onToggle={() => toggle('file')}>
           {item('New', newDoc)}
@@ -434,7 +434,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
         <Menu label="Insert" open={menu === 'insert'} onToggle={() => toggle('insert')}>
           {item('Image...', insertImage)}
         </Menu>
-        <AiMenu open={menu === 'ai'} onToggle={() => toggle('ai')} disabled={!editor || ai.state.phase !== 'idle'} onPick={pickAi} />
+        <AiMenu open={menu === 'ai'} onToggle={() => toggle('ai')} disabled={!editor || ai.state.phase !== 'idle'} busy={ai.state.phase === 'loading'} onPick={pickAi} />
       </div>
       <div className="wp-toolbar" role="toolbar" aria-label="Formatting">
         {tool('Bold', 'B', !!editor?.isActive('bold'), (e) => e.chain().focus().toggleBold().run())}

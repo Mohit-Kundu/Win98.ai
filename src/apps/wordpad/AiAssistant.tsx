@@ -141,19 +141,29 @@ export function useWordPadAi(editor: Editor | null, onError: (message: string) =
 
 export function AiMenu({
   disabled,
+  busy = false,
   onPick,
   onToggle,
   open,
 }: {
   disabled: boolean;
+  /** True while a request runs: the AI button shows as pressed and reads "Generating...". */
+  busy?: boolean;
   open: boolean;
   onToggle: () => void;
   onPick: (mode: TextTransformMode) => void;
 }) {
   return (
     <div className="wp-menu">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={onToggle}>
-        AI
+      <button
+        type="button"
+        className={busy ? 'ai-busy-btn' : undefined}
+        disabled={busy}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        {busy ? 'Generating...' : 'AI'}
       </button>
       {open && (
         <ul className="wp-menu-list" role="menu" aria-label="AI">

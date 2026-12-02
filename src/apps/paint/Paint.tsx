@@ -571,14 +571,21 @@ export function Paint({ windowId, launchArgs }: AppProps) {
   };
 
   return (
-    <div className="paint" tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className={`paint${aiLoading ? ' ai-busy' : ''}`} tabIndex={-1} onKeyDown={onKeyDown}>
       <div className="paint-toolbar">
         <button type="button" onClick={newDrawing}>New</button>
         <button type="button" onClick={() => void save()}>Save</button>
         <button type="button" onClick={() => setDialog({ kind: 'saveAs' })}>Save As...</button>
         <button type="button" disabled={!hist?.canUndo} onClick={() => void undo()}>Undo</button>
         <button type="button" disabled={!hist?.canRedo} onClick={() => void redo()}>Redo</button>
-        <button type="button" onClick={() => setAiOpen(true)}>Generate...</button>
+        <button
+          type="button"
+          className={aiLoading ? 'ai-busy-btn' : undefined}
+          disabled={aiLoading}
+          onClick={() => setAiOpen(true)}
+        >
+          {aiLoading ? 'Generating...' : 'Generate...'}
+        </button>
       </div>
       <div className="paint-main">
         <div className="paint-tools" role="toolbar" aria-label="Tools">

@@ -30,3 +30,14 @@
   margin: 0;
   word-break: break-word;
 }
+
+/* Shared AI busy cues: hourglass over the whole app window, and a sunken (pressed) AI button. */
+.ai-busy,
+.ai-busy * {
+  cursor: wait !important;
+}
+button.ai-busy-btn:disabled {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px grey;
+  padding-top: 3px;
+  padding-left: 9px;
+}

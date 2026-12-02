@@ -41,7 +41,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Color palette and brush size.
 - Undo and redo.
 - Save and Save As to PNG, with an overwrite prompt.
-- AI image generation into the canvas or a new file.
+- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
 
 ### WordPad
 - Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` only).
@@ -50,7 +50,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Inch ruler bar above the page with draggable left and right margin markers (margins are not saved with the document).
 - New, Open, Save, Save As (`.wpd` format).
 - Reads and writes `.txt` and `.md` as plain text.
-- AI assistant: write from a prompt and rewrite a selection. You accept or reject each AI edit.
+- AI assistant: write from a prompt and rewrite a selection. You accept or reject each AI edit. While a request runs, the window shows the wait cursor and the AI button appears pressed and reads "Generating...".
 - AI output is sanitized before it enters the document.
 
 ### CMD
