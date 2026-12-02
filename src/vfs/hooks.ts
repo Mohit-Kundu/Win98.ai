@@ -8,10 +8,13 @@ function useLive<T>(load: () => Promise<T>, key: string | null, initial: T): T {
   useEffect(() => {
     if (key === null) return;
     let cancelled = false;
+    let latest = 0;
     const refresh = () => {
+      const seq = ++latest;
       load()
         .then((v) => {
-          if (!cancelled) setValue(v);
+          // Ignore results from superseded loads so a slow older read cannot overwrite a newer one.
+          if (!cancelled && seq === latest) setValue(v);
         })
         .catch((e: unknown) => console.error('VFS hook load failed', e));
     };
