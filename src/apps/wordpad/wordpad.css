@@ -87,6 +87,9 @@
   padding: 4px;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px grey, inset 2px 2px #dfdfdf;
 }
+.wp-ai-title {
+  margin-bottom: 4px;
+}
 .wp-ai-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
