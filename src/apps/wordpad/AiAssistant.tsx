@@ -202,7 +202,7 @@ export function PreviewPanel({
   if (state.phase === 'loading') {
     return (
       <div className="wp-ai-panel" role="status" aria-label="AI preview">
-        <span>{PROGRESS_LABELS[state.mode]}</span>
+        <span className="wp-ai-progress">{PROGRESS_LABELS[state.mode]}</span>
         <button type="button" onClick={onReject}>
           Cancel
         </button>
