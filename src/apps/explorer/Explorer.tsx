@@ -17,6 +17,7 @@ import {
 import { useFolder, type NodeRecord } from '../../actions/vfsHooks';
 import type { AppProps } from '../../desktop/appRegistry';
 import { ConfirmDialog, MessageBox, PromptDialog } from '../../ui/dialogs';
+import { AddressBar } from './AddressBar';
 import { ContextMenu, type MenuCommand } from './ContextMenu';
 import { FileList } from './FileList';
 import { joinPath } from './fileTypes';
@@ -101,6 +102,14 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   const navigate = (id: string) => {
     setFolderId(id);
     setSelectedId(null);
+  };
+
+  const goToPath = async (path: string) => {
+    const r = await actions.listFolder({ path });
+    if (!check(r)) return;
+    if (/^C:\\Recycle Bin(\\|$)/i.test(r.value.folder.path)) return fail({ code: 'NOT_FOUND', message: `Cannot find "${path}".` } as AppError);
+    clearSearch();
+    navigate(r.value.folder.node.id);
   };
 
   const open = async (node: NodeRecord) => {
@@ -233,9 +242,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           accept=".pdf,.txt,.md,.png,.jpg,.jpeg"
           onChange={(e) => void onUpload(e)}
         />
-        <span className="explorer-path" aria-label="Current folder">
-          {folderPath}
-        </span>
+        <AddressBar path={folderPath} onNavigate={(p) => void goToPath(p)} />
         <SearchBar busy={searching} active={search !== null} onSearch={(q, f) => void runSearch(q, f)} onClear={clearSearch} />
       </div>
       <div className="explorer-body">

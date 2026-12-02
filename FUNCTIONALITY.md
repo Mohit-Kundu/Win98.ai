@@ -29,6 +29,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 ### File Explorer
 - Folder tree (drive, folders and files, each with an icon) and file list. App shortcuts (`.lnk`) use their desktop icon in the tree, file list, search results and Recycle Bin.
 - New folder, rename (F2), move, delete (Delete key, with confirmation; moves to the Recycle Bin), properties, open (Enter or double-click).
+- Path bar: click a path segment to jump to that folder, or click the empty area to type a path and press Enter (Esc cancels).
 - Shows `C:\Program Files` as read-only. Deleting an application shortcut there shows "System Applications cannot be deleted".
 - Upload files from the host machine, with an overwrite prompt.
 - AI metadata for files (title, description, category), with "Retry analysis".

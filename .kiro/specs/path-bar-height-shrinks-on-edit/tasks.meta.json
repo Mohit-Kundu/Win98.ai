@@ -1,0 +1,108 @@
+{
+  "pbtResults": {
+    "3.2 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796182432710
+    },
+    "3.3 Verify preservation tests still pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1796182476924
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "ba3eb081-581d-4ab6-aef7-9a113a1ebeda",
+        "chatSessionId": "sess_19d01f42-ddf8-4cef-b8f2-eced61045d9e",
+        "timestamp": 1796182028704
+      },
+      {
+        "executionId": "ba3eb081-581d-4ab6-aef7-9a113a1ebeda",
+        "chatSessionId": "sess_19d01f42-ddf8-4cef-b8f2-eced61045d9e",
+        "timestamp": 1796182120152
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "2ed78f3b-7bc9-4069-88c3-b09c3d07a5c3",
+        "chatSessionId": "sess_2b324c86-455c-408e-900e-c5c5c2d3f0a8",
+        "timestamp": 1796182192028
+      },
+      {
+        "executionId": "2ed78f3b-7bc9-4069-88c3-b09c3d07a5c3",
+        "chatSessionId": "sess_2b324c86-455c-408e-900e-c5c5c2d3f0a8",
+        "timestamp": 1796182358416
+      }
+    ],
+    "3.1 Implement the fix": [
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182372390
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182376370
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182414521
+      }
+    ],
+    "3.2 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182372433
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182417073
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182438186
+      }
+    ],
+    "3.3 Verify preservation tests still pass": [
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182372487
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182440734
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182483721
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182372537
+      },
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182486434
+      }
+    ],
+    "3. Fix for path bar height shrinking on switch to edit mode": [
+      {
+        "executionId": "4aa0e595-9380-4819-8ad7-4f48983c1c6a",
+        "chatSessionId": "sess_ae856973-8421-427d-a93e-39bcee34df0d",
+        "timestamp": 1796182483792
+      }
+    ]
+  }
+}

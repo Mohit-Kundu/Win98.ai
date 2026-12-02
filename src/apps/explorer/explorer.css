@@ -16,12 +16,33 @@
   order: 3;
   flex: 2 1 0;
   min-width: 40px;
+  min-height: 28px; /* display-mode bar height; shared by the edit-mode input */
   box-sizing: border-box;
   display: flex;
   align-items: center;
   padding: 2px 4px;
   background: #fff;
   box-shadow: inset -1px -1px #fff, inset 1px 1px grey;
+}
+.explorer-path-input {
+  font: inherit;
+  line-height: normal;
+  border: 0;
+  margin: 0;
+  outline: none;
+  align-self: stretch;
+}
+.explorer-path-part {
+  display: inline-flex;
+}
+.explorer-path-seg {
+  all: unset;
+  cursor: default;
+  padding: 0 1px;
+}
+.explorer-path-seg:hover {
+  background: #000080;
+  color: #fff;
 }
 .explorer-body {
   flex: 1;
