@@ -31,6 +31,8 @@ export interface WindowStore {
   focusedId: string | null;
   open(appId: AppId, opts?: { title?: string; launchArgs?: unknown }): string;
   close(id: string): void;
+  /** Close via the title bar: an app with a registered close guard may ask first. */
+  requestClose(id: string): void;
   focus(id: string): void;
   minimize(id: string): void;
   maximize(id: string): void;
@@ -44,6 +46,20 @@ const CASCADE_STEP = 24;
 const CASCADE_COUNT = 10;
 
 let nextId = 1;
+
+/**
+ * Apps with unsaved work register a guard. It returns true when it took over the close
+ * (it will call proceed once the user confirms), or false to let the window close now.
+ */
+export type CloseGuard = (proceed: () => void) => boolean;
+const closeGuards = new Map<string, CloseGuard>();
+
+export function registerCloseGuard(id: string, guard: CloseGuard): () => void {
+  closeGuards.set(id, guard);
+  return () => {
+    if (closeGuards.get(id) === guard) closeGuards.delete(id);
+  };
+}
 
 export function deriveFocusedId(windows: Record<string, WindowState>, order: string[]): string | null {
   for (let i = order.length - 1; i >= 0; i--) {
@@ -95,6 +111,12 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       delete windows[id];
       return finalize(windows, s.order.filter((o) => o !== id));
     });
+  },
+
+  requestClose(id) {
+    const guard = closeGuards.get(id);
+    if (guard && guard(() => get().close(id))) return;
+    get().close(id);
   },
 
   focus(id) {

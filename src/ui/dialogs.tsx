@@ -101,3 +101,35 @@ export function PromptDialog({
     </ModalDialog>
   );
 }
+
+/** Win98 "Do you want to save the changes?" prompt with Yes / No / Cancel. */
+export function SaveChangesDialog({
+  title,
+  message,
+  onYes,
+  onNo,
+  onCancel,
+}: {
+  title: string;
+  message: string;
+  onYes: () => void;
+  onNo: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <ModalDialog title={title} onClose={onCancel}>
+      <p>{message}</p>
+      <div className="ui-modal-buttons">
+        <button type="button" autoFocus onClick={onYes}>
+          Yes
+        </button>
+        <button type="button" onClick={onNo}>
+          No
+        </button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </ModalDialog>
+  );
+}

@@ -4,7 +4,8 @@ import { PaintPencil, PaintBrush, PaintErasercolor, PaintCurve } from 'react-old
 import { documentActions, imageActions, readImageFile, type Result } from '../../actions';
 import { fitWithin, MAX_SIDE, runAutomate } from './aiImage';
 import { err, ok } from '../../../shared/errors';
-import { ConfirmDialog, MessageBox, PromptDialog } from '../../ui/dialogs';
+import { ConfirmDialog, MessageBox, PromptDialog, SaveChangesDialog } from '../../ui/dialogs';
+import { registerCloseGuard } from '../../store/windows';
 import type { AppProps } from '../../desktop/appRegistry';
 import { HistoryStack } from './history';
 import { useContextProvider } from '../../ai/context';
@@ -147,7 +148,8 @@ type Dialog =
   | { kind: 'message'; text: string }
   | { kind: 'saveAs' }
   | { kind: 'overwrite'; path: string; data: string }
-  | { kind: 'confirmNew' };
+  | { kind: 'confirmNew' }
+  | { kind: 'saveChanges'; proceed: () => void };
 
 function bytesToDataUrl(bytes: ArrayBuffer, mime: string): string {
   const u8 = new Uint8Array(bytes);
@@ -489,7 +491,18 @@ export function Paint({ windowId, launchArgs }: AppProps) {
 
   const exportPng = (): string => canvasRef.current!.toDataURL({ format: 'png', multiplier: 1, enableRetinaScaling: false });
 
-  const fail = (text: string) => setDialog({ kind: 'message', text: `The drawing could not be saved. ${text}` });
+  // Runs once a save finishes; set while saving on behalf of a window close.
+  const afterSave = useRef<(() => void) | null>(null);
+  const finishSave = () => {
+    const fn = afterSave.current;
+    afterSave.current = null;
+    fn?.();
+  };
+
+  const fail = (text: string) => {
+    afterSave.current = null;
+    setDialog({ kind: 'message', text: `The drawing could not be saved. ${text}` });
+  };
 
   const saveNew = async (path: string, data: string, overwrite: boolean) => {
     const r = await documentActions.createDrawing({ path, imageBase64: data, overwrite });
@@ -497,6 +510,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
       setFile({ fileId: r.value.fileId, path: r.value.path, ext: 'png' });
       setDirty(false);
       setDialog(null);
+      finishSave();
     } else if (r.error.code === 'CONFLICT_OVERWRITE') {
       setDialog({ kind: 'overwrite', path, data });
     } else {
@@ -508,8 +522,10 @@ export function Paint({ windowId, launchArgs }: AppProps) {
     const { fileId, ext } = live.current.file;
     if (fileId && ext === 'png') {
       const r = await documentActions.updateDrawing({ fileId, imageBase64: exportPng() });
-      if (r.ok) setDirty(false);
-      else fail(r.error.message);
+      if (r.ok) {
+        setDirty(false);
+        finishSave();
+      } else fail(r.error.message);
     } else {
       setDialog({ kind: 'saveAs' });
     }
@@ -526,6 +542,19 @@ export function Paint({ windowId, launchArgs }: AppProps) {
     setDialog(null);
     void saveNew(path, exportPng(), false);
   };
+
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  // Ask to save unsaved changes when the window is closed from its title bar.
+  useEffect(
+    () =>
+      registerCloseGuard(windowId, (proceed) => {
+        if (!live.current.dirty) return false;
+        setDialog({ kind: 'saveChanges', proceed });
+        return true;
+      }),
+    [windowId],
+  );
 
   const newDrawing = () => {
     if (live.current.dirty) setDialog({ kind: 'confirmNew' });
@@ -672,7 +701,10 @@ export function Paint({ windowId, launchArgs }: AppProps) {
           label="File name (saved as PNG in C:\My Pictures unless a path is given)"
           initialValue={`${baseName(file.path)}.png`}
           onSubmit={submitSaveAs}
-          onCancel={() => setDialog(null)}
+          onCancel={() => {
+            afterSave.current = null;
+            setDialog(null);
+          }}
         />
       )}
       {dialog?.kind === 'overwrite' && (
@@ -683,6 +715,25 @@ export function Paint({ windowId, launchArgs }: AppProps) {
             const d = dialog;
             setDialog(null);
             void saveNew(d.path, d.data, true);
+          }}
+          onCancel={() => {
+            afterSave.current = null;
+            setDialog(null);
+          }}
+        />
+      )}
+      {dialog?.kind === 'saveChanges' && (
+        <SaveChangesDialog
+          title="Paint"
+          message={`Save changes to ${file.path ? baseName(file.path) : 'untitled'}?`}
+          onYes={() => {
+            afterSave.current = dialog.proceed;
+            setDialog(null);
+            void saveRef.current();
+          }}
+          onNo={() => {
+            setDialog(null);
+            dialog.proceed();
           }}
           onCancel={() => setDialog(null)}
         />

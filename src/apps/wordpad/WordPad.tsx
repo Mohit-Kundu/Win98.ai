@@ -15,7 +15,8 @@ import {
 } from '../../actions';
 import { AiMenu, PreviewPanel, useWordPadAi } from './AiAssistant';
 import type { AppProps } from '../../desktop/appRegistry';
-import { ConfirmDialog, MessageBox, PromptDialog } from '../../ui/dialogs';
+import { ConfirmDialog, MessageBox, PromptDialog, SaveChangesDialog } from '../../ui/dialogs';
+import { registerCloseGuard } from '../../store/windows';
 import { editorExtensions } from './extensions';
 import { useContextProvider } from '../../ai/context';
 import { getWordPadHandle, registerWordPadHandle } from './handle';
@@ -34,7 +35,8 @@ interface OpenFile {
 type Dlg =
   | { kind: 'message'; title: string; text: string }
   | { kind: 'confirm'; title: string; text: string; yes: string; no: string; onYes: () => void; onNo?: () => void }
-  | { kind: 'prompt'; title: string; label: string; initial: string; onSubmit: (v: string) => void };
+  | { kind: 'prompt'; title: string; label: string; initial: string; onSubmit: (v: string) => void }
+  | { kind: 'saveChanges'; onYes: () => void; onNo: () => void };
 
 /** Stable string form of a document, so edits and stored copies compare equal when they match. */
 const norm = (doc: TipTapJSON): string => JSON.stringify(wordpadSchema.nodeFromJSON(doc).toJSON());
@@ -226,7 +228,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
     });
   };
 
-  const doSave = async (target: { fileId?: string; path?: string; overwrite?: boolean }) => {
+  const doSave = async (target: { fileId?: string; path?: string; overwrite?: boolean }, after?: () => void) => {
     if (!editor) return;
     const doc = editor.getJSON();
     const prev = savedRef.current;
@@ -244,7 +246,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
           text: `${r.error.message.replace(' Confirm to overwrite it.', '')} Do you want to replace it?`,
           yes: 'Yes',
           no: 'No',
-          onYes: closeThen(() => void doSave({ ...target, overwrite: true })),
+          onYes: closeThen(() => void doSave({ ...target, overwrite: true }, after)),
         });
       } else {
         showError(`The document was not saved. ${r.error.message}`);
@@ -253,6 +255,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
     }
     setFile({ id: r.value.fileId, path: r.value.path, name: baseName(r.value.path), format: r.value.format });
     setDirty(norm(editor.getJSON()) !== savedRef.current);
+    after?.();
   };
 
   /** One-time warning before a save that drops formatting (.txt and .md store plain text). */
@@ -274,7 +277,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
     }
   };
 
-  const saveAs = () =>
+  const saveAs = (after?: () => void) =>
     setDlg({
       kind: 'prompt',
       title: 'Save As',
@@ -284,14 +287,14 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
         setDlg(null);
         if (v.trim() === '') return;
         const path = withDir(v, DEFAULT_DOC_DIR);
-        withLossyWarning(formatOfPath(path), () => void doSave({ path }));
+        withLossyWarning(formatOfPath(path), () => void doSave({ path }, after));
       },
     });
 
-  const save = () => {
+  const save = (after?: () => void) => {
     setMenu(null);
-    if (!file) return saveAs();
-    withLossyWarning(file.format, () => void doSave({ fileId: file.id }));
+    if (!file) return saveAs(after);
+    withLossyWarning(file.format, () => void doSave({ fileId: file.id }, after));
   };
 
   const confirmDiscard = (then: () => void) => {
@@ -305,6 +308,31 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
       onYes: closeThen(then),
     });
   };
+
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  // Ask to save unsaved changes when the window is closed from its title bar.
+  useEffect(
+    () =>
+      registerCloseGuard(windowId, (proceed) => {
+        if (!dirtyRef.current) return false;
+        setDlg({
+          kind: 'saveChanges',
+          onYes: () => {
+            setDlg(null);
+            saveRef.current(proceed);
+          },
+          onNo: () => {
+            setDlg(null);
+            proceed();
+          },
+        });
+        return true;
+      }),
+    [windowId],
+  );
 
   const newDoc = () => {
     setMenu(null);
@@ -421,7 +449,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
         <Menu label="File" open={menu === 'file'} onToggle={() => toggle('file')}>
           {item('New', newDoc)}
           {item('Open...', openDoc)}
-          {item('Save', save)}
+          {item('Save', () => save())}
           {item('Save As...', () => {
             setMenu(null);
             saveAs();
@@ -528,6 +556,15 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
             setDlg(null);
             dlg.onNo?.();
           }}
+        />
+      )}
+      {dlg?.kind === 'saveChanges' && (
+        <SaveChangesDialog
+          title="WordPad"
+          message={`Save changes to ${file ? file.path : 'Untitled'}?`}
+          onYes={dlg.onYes}
+          onNo={dlg.onNo}
+          onCancel={() => setDlg(null)}
         />
       )}
       {dlg?.kind === 'prompt' && (

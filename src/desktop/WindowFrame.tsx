@@ -7,7 +7,7 @@ export function WindowFrame({ id }: { id: string }) {
   const win = useWindowStore((s) => s.windows[id]);
   const z = useWindowStore((s) => zOf(s.order, id));
   const focused = useWindowStore((s) => s.focusedId === id);
-  const { focus, close, minimize, maximize, restore, move, resize } = useWindowStore.getState();
+  const { focus, close, requestClose, minimize, maximize, restore, move, resize } = useWindowStore.getState();
 
   if (!win) return null;
   const app = getApp(win.appId);
@@ -42,7 +42,7 @@ export function WindowFrame({ id }: { id: string }) {
             ) : (
               <button type="button" aria-label="Maximize" onClick={() => maximize(id)} />
             )}
-            <button type="button" aria-label="Close" onClick={() => close(id)} />
+            <button type="button" aria-label="Close" onClick={() => requestClose(id)} />
           </div>
         </div>
         <div className="window-body win-body">
