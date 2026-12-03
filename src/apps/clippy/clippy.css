@@ -70,6 +70,7 @@
 }
 
 .clippy-hint p { margin: 0 0 6px; }
+.clippy-hint { color: #808080; }
 .clippy-hint p { line-height: 1.4; }
 .clippy-ellipsis { display: inline-block; width: 1.5em; text-align: left; }
 .clippy-hint p:first-child { margin-bottom: 20px; }
@@ -87,7 +88,7 @@
   box-shadow: none;
   min-width: 0;
   padding: 2px 0;
-  color: #0000ee;
+  color: #6f8fd8;
   text-decoration: underline;
   text-align: left;
   cursor: pointer;
