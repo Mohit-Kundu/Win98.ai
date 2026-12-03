@@ -32,6 +32,7 @@ describe('validateUpload', () => {
   it('accepts allowed types up to the limit', () => {
     expect(validateUpload('a.pdf', MAX_UPLOAD_BYTES)).toEqual({ ok: true, value: { ext: 'pdf' } });
     expect(validateUpload('a.JPG', 0).ok).toBe(true);
+    expect(validateUpload('a.DOCX', 10)).toEqual({ ok: true, value: { ext: 'docx' } });
   });
 
   it('rejects oversize files mentioning the limit', () => {
@@ -44,11 +45,11 @@ describe('validateUpload', () => {
   });
 
   it('rejects unsupported types naming the type', () => {
-    const r = validateUpload('a.docx', 10);
+    const r = validateUpload('a.exe', 10);
     expect(r.ok).toBe(false);
     if (!r.ok) {
       expect(r.error.code).toBe('UNSUPPORTED_TYPE');
-      expect(r.error.message).toContain('docx');
+      expect(r.error.message).toContain('exe');
     }
   });
 });

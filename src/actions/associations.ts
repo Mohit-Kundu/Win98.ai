@@ -21,6 +21,7 @@ export const ALLOWED_UPLOAD = {
   pdf: 'application/pdf',
   txt: 'text/plain',
   md: 'text/markdown',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   png: 'image/png',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -45,13 +46,13 @@ export function appForFileName(name: string): Result<FileAppId> {
   return ok(app);
 }
 
-/** Validate an upload by name and size. Allowed: pdf, txt, md, png, jpg, jpeg up to 20 MB. */
+/** Validate an upload by name and size. Allowed: pdf, txt, md, docx, png, jpg, jpeg up to 20 MB. */
 export function validateUpload(name: string, size: number): Result<{ ext: UploadExt }> {
   const ext = extensionOf(name);
   if (!Object.hasOwn(ALLOWED_UPLOAD, ext)) {
     return err(
       'UNSUPPORTED_TYPE',
-      `Files of type ".${ext}" are not supported. Allowed types: PDF, TXT, MD, PNG, JPG, JPEG.`,
+      `Files of type ".${ext}" are not supported. Allowed types: PDF, TXT, MD, DOCX, PNG, JPG, JPEG.`,
       { ext },
     );
   }

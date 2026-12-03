@@ -239,7 +239,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           type="file"
           hidden
           aria-label="Upload file"
-          accept=".pdf,.txt,.md,.png,.jpg,.jpeg"
+          accept=".pdf,.txt,.md,.docx,.png,.jpg,.jpeg"
           onChange={(e) => void onUpload(e)}
         />
         <AddressBar path={folderPath} onNavigate={(p) => void goToPath(p)} />
