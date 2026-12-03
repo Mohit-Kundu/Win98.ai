@@ -17,7 +17,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('production build secrecy (Requirement 10.12)', () => {
-  const outDir = mkdtempSync(join(tmpdir(), 'win98-dist-'));
+  const outDir = mkdtempSync(join(tmpdir(), 'windos98-dist-'));
   afterAll(() => rmSync(outDir, { recursive: true, force: true }));
 
   it('contains neither the key value nor the string GEMINI_API_KEY', async () => {

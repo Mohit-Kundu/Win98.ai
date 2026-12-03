@@ -1,4 +1,4 @@
-# Implementation Plan: Win98_AI_Desktop
+# Implementation Plan: WinDos98_Desktop
 
 ## Overview
 
@@ -398,7 +398,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP, but the eight E2E tests (13.3 to 13.10) are required by Requirement 15.2
 - Each task references specific requirements for traceability
-- Property tests use fast-check with at least 100 runs and the tag `// Feature: win98-ai-desktop, Property N: <title>`
+- Property tests use fast-check with at least 100 runs and the tag `// Feature: windos98-desktop, Property N: <title>`
 - Checkpoints end each milestone and update `docs/PROGRESS.md`
 
 ## Task Dependency Graph

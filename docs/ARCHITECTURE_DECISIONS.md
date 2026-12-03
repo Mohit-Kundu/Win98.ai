@@ -1,6 +1,6 @@
 # Architecture Decisions
 
-Source of truth: `.kiro/specs/win98-ai-desktop/design.md`. Each entry records a decision, the reason, and known consequences.
+Source of truth: `.kiro/specs/windos98-desktop/design.md`. Each entry records a decision, the reason, and known consequences.
 
 ## ADR-1: One VFS, accessed only through the Action_Layer
 

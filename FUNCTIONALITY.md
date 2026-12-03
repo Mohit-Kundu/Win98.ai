@@ -1,6 +1,6 @@
 # Functionality
 
-What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.md`: all feature milestones are implemented, and the E2E suite passes against Mock_Gemini (264 unit tests, 12 browser tests).
+What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.md`: all feature milestones are implemented, and the E2E suite passes against Mock_Gemini (264 unit tests, 12 browser tests).
 
 ## Included
 

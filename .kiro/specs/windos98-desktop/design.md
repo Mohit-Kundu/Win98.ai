@@ -2,7 +2,7 @@
 
 ## Overview
 
-Win98_AI_Desktop is a single-page React + TypeScript application (Vite) with a small Node/Express server. The browser owns all user data (IndexedDB through Dexie) and all tool execution. The server owns the Gemini API key and exposes thin, validated proxy endpoints.
+WinDos98_Desktop is a single-page React + TypeScript application (Vite) with a small Node/Express server. The browser owns all user data (IndexedDB through Dexie) and all tool execution. The server owns the Gemini API key and exposes thin, validated proxy endpoints.
 
 Key decisions:
 
@@ -722,7 +722,7 @@ For any provider snapshot and any set of other open windows, the context sent to
 
 ### Approach
 
-- Property-based tests use fast-check inside Vitest, minimum 100 runs each. Tag format: `// Feature: win98-ai-desktop, Property N: <title>`.
+- Property-based tests use fast-check inside Vitest, minimum 100 runs each. Tag format: `// Feature: windos98-desktop, Property N: <title>`.
 - Unit/example tests cover specific scenarios, error codes, and UI wiring (React Testing Library).
 - Integration tests: Express app with supertest and Mock_Gemini or a stubbed `gemini.ts`; VFS with `fake-indexeddb`.
 - Playwright E2E tests run against `vite preview` or `vite dev` plus the Express server started with `MOCK_GEMINI=1`. They exercise real UI, real IndexedDB, real Orchestrator, and the real Express routes. Only the Gemini call layer is mocked.

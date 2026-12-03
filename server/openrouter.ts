@@ -131,7 +131,7 @@ export function createOpenRouterClient(opts: Options): GeminiClient {
     try {
       const res = await doFetch(`${opts.baseUrl}${path}`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${opts.apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'Win98.ai' },
+        headers: { Authorization: `Bearer ${opts.apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'WinDos98' },
         body: JSON.stringify({ model, ...body }),
         signal,
       });

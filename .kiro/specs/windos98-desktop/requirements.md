@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Win98_AI_Desktop is a browser-based desktop environment inspired by Windows 98, with integrated AI features. It provides a window-managed desktop and six MVP applications (Desktop, File Explorer, Paint, WordPad, CMD, Clippy) that share one persistent virtual filesystem, one typed action layer, and one AI tool registry. AI behavior uses real Gemini native function calling through a server-side proxy; tools execute client-side against IndexedDB. The scope covers milestones 1-7 and eight end-to-end acceptance tests.
+WinDos98_Desktop is a browser-based desktop environment inspired by Windows 98, with integrated AI features. It provides a window-managed desktop and six MVP applications (Desktop, File Explorer, Paint, WordPad, CMD, Clippy) that share one persistent virtual filesystem, one typed action layer, and one AI tool registry. AI behavior uses real Gemini native function calling through a server-side proxy; tools execute client-side against IndexedDB. The scope covers milestones 1-7 and eight end-to-end acceptance tests.
 
 Technology constraints: React, TypeScript, Vite, 98.css (with react-rnd, or OS-GUI.js if evaluation favors it), Zustand, Dexie, TipTap, Fabric.js or Konva, @xterm/xterm, @google/genai, Zod, PDF.js, MiniSearch, chrono-node, DOMPurify, clippyjs assets, Vitest, Playwright. Library reuse is preferred over custom code.
 
