@@ -36,7 +36,7 @@ interface OpenFile {
 type Dlg =
   | { kind: 'message'; title: string; text: string }
   | { kind: 'confirm'; title: string; text: string; yes: string; no: string; onYes: () => void; onNo?: () => void }
-  | { kind: 'prompt'; title: string; label: string; initial: string; onSubmit: (v: string) => void }
+  | { kind: 'prompt'; title: string; label: string; initial: string; placeholder?: string; onSubmit: (v: string) => void }
   | { kind: 'open'; onPick: (path: string) => void }
   | { kind: 'saveAs'; initialName: string; startPath: string; onPick: (path: string) => void }
   | { kind: 'saveChanges'; onYes: () => void; onNo: () => void };
@@ -224,6 +224,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
       title: 'Generate',
       label: 'What should the AI write?',
       initial: '',
+      placeholder: 'e.g. Write a short report on renewable energy',
       onSubmit: (v) => {
         setDlg(null);
         if (v.trim() !== '') void ai.run('generate', v);
@@ -588,7 +589,7 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
         />
       )}
       {dlg?.kind === 'prompt' && (
-        <PromptDialog title={dlg.title} label={dlg.label} initialValue={dlg.initial} onSubmit={dlg.onSubmit} onCancel={() => setDlg(null)} />
+        <PromptDialog title={dlg.title} label={dlg.label} initialValue={dlg.initial} placeholder={dlg.placeholder} onSubmit={dlg.onSubmit} onCancel={() => setDlg(null)} />
       )}
     </div>
   );

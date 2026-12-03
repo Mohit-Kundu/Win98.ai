@@ -614,6 +614,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
               id={`paint-ai-${windowId}`}
               rows={3}
               value={aiPrompt}
+              placeholder="e.g. Generate an image of a sunset"
               disabled={aiLoading}
               maxLength={2000}
               onChange={(e) => setAiPrompt(e.target.value)}

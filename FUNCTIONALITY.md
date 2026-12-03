@@ -42,7 +42,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Undo and redo.
 - Save and Save As to PNG, with an overwrite prompt. Save As (and the first Save of a new drawing) uses the same file browser as WordPad, listing PNG files and starting in the open file's folder or `C:\My Pictures`.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
-- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
+- AI image generation into the canvas or a new file. The Generate dialog shows a grey example ("e.g. Generate an image of a sunset", one of the Clippy examples) in the empty text box. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
 
 ### WordPad
 - Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` and `.docx`).
@@ -53,7 +53,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - New, Open, Save, Save As (`.wpd`, `.docx`, `.txt` or `.md`; a name with no extension becomes `.wpd`). Opening a `.docx` keeps headings, bold, italic, underline and lists. Images, tables and page layout are not imported. Saving as `.docx` embeds PNG, JPEG, GIF and BMP images.
 - Reads and writes `.txt` and `.md` as plain text.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
-- AI assistant: write from a prompt and rewrite a selection. You accept or reject each AI edit. While a request runs, the window shows the wait cursor and the AI button appears pressed and reads "Generating...".
+- AI assistant: write from a prompt (the Generate dialog shows a grey example in the empty text box) and rewrite a selection. You accept or reject each AI edit. While a request runs, the window shows the wait cursor and the AI button appears pressed and reads "Generating...".
 - AI output is sanitized before it enters the document.
 
 ### CMD

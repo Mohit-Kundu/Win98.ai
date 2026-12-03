@@ -70,12 +70,14 @@ export function PromptDialog({
   title,
   label,
   initialValue = '',
+  placeholder,
   onSubmit,
   onCancel,
 }: {
   title: string;
   label: string;
   initialValue?: string;
+  placeholder?: string;
   onSubmit: (value: string) => void;
   onCancel: () => void;
 }) {
@@ -89,7 +91,7 @@ export function PromptDialog({
       <form onSubmit={submit}>
         <div className="field-row-stacked">
           <label htmlFor="ui-prompt-input">{label}</label>
-          <input id="ui-prompt-input" type="text" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+          <input id="ui-prompt-input" type="text" autoFocus value={value} placeholder={placeholder} onChange={(e) => setValue(e.target.value)} />
         </div>
         <div className="ui-modal-buttons">
           <button type="submit">OK</button>
