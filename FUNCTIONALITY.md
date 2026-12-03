@@ -10,6 +10,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Applications cannot be deleted. Pressing Delete on a desktop icon, or choosing Delete from its menu, shows "System Applications cannot be deleted". Dragging an icon onto the Recycle Bin shows the same message and the icon returns to its place.
 - A Recycle Bin icon on the desktop shows whether the bin is empty or full.
 - Desktop, Start menu and Explorer icons (folder, Paint, document, WordPad, application, assistant, drive, Recycle Bin) are Windows 98 PNGs, mapped in `src/desktop/icons.tsx`. The Explorer toolbar icons are inline SVG: a closed folder with a plus (New Folder), a green upward arrow (Upload), a blue sparkle (Organize with AI) and a funnel (Filter). The Command Prompt icon is inline SVG.
+- The browser tab icon is the Windows 98 "My Computer" PNG from `@react95/icons` (MIT), in `public/favicon-16.png` and `public/favicon-32.png`.
 - Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `docx`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
 
 ### Virtual file system
