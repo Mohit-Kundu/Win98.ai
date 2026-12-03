@@ -336,3 +336,18 @@ describe('Clippy close and reopen', () => {
     expect(useChatStore.getState().running).toBe(false);
   });
 });
+
+describe('Clippy welcome ellipsis', () => {
+  it('cycles one to three dots on the empty chat', () => {
+    vi.useFakeTimers();
+    render(<Clippy deps={{ buildContext: () => ({}) }} />);
+    const dots = () => screen.getByTestId('clippy-ellipsis').textContent;
+    expect(dots()).toBe('.');
+    act(() => void vi.advanceTimersByTime(500));
+    expect(dots()).toBe('..');
+    act(() => void vi.advanceTimersByTime(500));
+    expect(dots()).toBe('...');
+    act(() => void vi.advanceTimersByTime(500));
+    expect(dots()).toBe('.');
+  });
+});

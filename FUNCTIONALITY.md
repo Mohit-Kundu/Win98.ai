@@ -70,8 +70,9 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 
 ### Clippy assistant
 - Animated Clippy with a chat window, bundled locally (no CDN).
-- The empty chat window shows five clickable example prompts. Clicking one fills the message box (it does not send). The list is `EXAMPLE_PROMPTS` in `src/apps/clippy/Clippy.tsx`.
+- The empty chat window greets with "Ask me to do something" followed by dots that cycle from one to three every half second, and shows five clickable example prompts. Clicking one fills the message box (it does not send). The list is `EXAMPLE_PROMPTS` in `src/apps/clippy/Clippy.tsx`.
 - Closing the chat window clears the conversation, cancels any run in progress and discards its late reply. Reopening shows the empty chat with the examples.
+- A tip under the message box advises keeping tasks focused and splitting large workflows into smaller steps.
 - While idle, Clippy plays a random idle animation every 6 to 12 seconds. The atom animation (`IdleAtom`) is disabled.
 - Clippy plays Alert when a step fails or is declined, and Congratulate when a run finishes with at least one successful step and no failures.
 - Clippy plays a tool-specific animation while a tool runs: Writing for document tools, GetArtsy for drawing and image tools, Searching for `search_files`, and EmptyTrash for `delete_node`. A successful step plays Save for tools that change stored data and Congratulate otherwise. The mapping is in `src/apps/clippy/toolAnimations.ts`.

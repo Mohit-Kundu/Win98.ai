@@ -226,7 +226,9 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
             <div className="clippy-log sunken-panel" ref={logRef} role="log" aria-live="polite" data-testid="clippy-log">
               {messages.length === 0 && !running && (
                 <div className="clippy-hint">
-                  <p>It looks like you want help. Ask me to do something.</p>
+                  <p>
+                    It looks like you want help. Ask me to do something<CyclingEllipsis />
+                  </p>
                   <p>Try one of these (click to fill the message box):</p>
                   <ul className="clippy-examples" data-testid="clippy-examples">
                     {EXAMPLE_PROMPTS.map((ex) => (
@@ -282,10 +284,27 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
                 </button>
               )}
             </form>
+            <p className="clippy-tip" data-testid="clippy-tip">
+              Tip: For the fastest, most reliable results, keep tasks focused rather than overly complex. Try splitting massive workflows into smaller steps.
+            </p>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** Dots that cycle from one to three, so the welcome line feels alive. Decorative only. */
+function CyclingEllipsis() {
+  const [dots, setDots] = useState(1);
+  useEffect(() => {
+    const id = setInterval(() => setDots((n) => (n % 3) + 1), 500);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="clippy-ellipsis" data-testid="clippy-ellipsis" aria-hidden="true">
+      {'.'.repeat(dots)}
+    </span>
   );
 }
 

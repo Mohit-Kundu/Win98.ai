@@ -10,7 +10,7 @@
   right: 8px;
   bottom: 140px;
   width: 340px;
-  height: 380px;
+  height: 420px;
   z-index: 99991;
   display: flex;
   flex-direction: column;
@@ -30,7 +30,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px;
+  padding: 6px 8px 6px 10px;
   background: #fff;
 }
 
@@ -70,6 +70,16 @@
 }
 
 .clippy-hint p { margin: 0 0 6px; }
+.clippy-hint p { line-height: 1.4; }
+.clippy-ellipsis { display: inline-block; width: 1.5em; text-align: left; }
+.clippy-hint p:first-child { margin-bottom: 20px; }
+.clippy-hint p:nth-child(2) { margin-bottom: 12px; }
+.clippy-tip {
+  padding: 4px 4px 4px 6px;
+  margin: 0;
+  font-size: 11px;
+  color: #404040;
+}
 .clippy-examples { list-style: none; margin: 0; padding: 0; }
 .clippy-example {
   background: none;
