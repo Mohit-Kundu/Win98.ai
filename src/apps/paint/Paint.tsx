@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Canvas, Ellipse, FabricImage, Line, PencilBrush, Rect, type FabricObject } from 'fabric';
-import { PaintPencil, PaintBrush, PaintErasercolor, PaintCurve } from 'react-old-icons';
+import { PaintPencil, PaintBrush, PaintErasercolor, PaintCurve, PaintFill } from 'react-old-icons';
 import { documentActions, imageActions, readImageFile, type Result } from '../../actions';
 import { fitWithin, MAX_SIDE, runAutomate } from './aiImage';
 import { err, ok } from '../../../shared/errors';
@@ -53,72 +53,6 @@ const WandIcon = () => (
     <rect x="1" y="7" width="2" height="2" fill="#008080"/>
   </svg>
 );
-// Win98 MS Paint fill bucket — pixel trace matching the reference icon
-const FillIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shapeRendering="crispEdges">
-
-    {/* ── handle loop (left side, small D shape) ── */}
-    <rect x="1" y="3" width="1" height="1" fill="#000"/>
-    <rect x="1" y="4" width="1" height="1" fill="#000"/>
-    <rect x="1" y="5" width="1" height="1" fill="#000"/>
-    <rect x="2" y="2" width="1" height="1" fill="#000"/>
-    <rect x="2" y="6" width="1" height="1" fill="#000"/>
-    <rect x="3" y="2" width="1" height="1" fill="#000"/>
-    <rect x="3" y="6" width="1" height="1" fill="#000"/>
-    <rect x="4" y="3" width="1" height="1" fill="#000"/>
-    <rect x="4" y="5" width="1" height="1" fill="#000"/>
-    {/* handle interior (grey) */}
-    <rect x="2" y="3" width="2" height="1" fill="#808080"/>
-    <rect x="2" y="4" width="2" height="1" fill="#808080"/>
-    <rect x="2" y="5" width="2" height="1" fill="#808080"/>
-
-    {/* ── bucket body outline ── */}
-    {/* top edge (runs diagonally upper-left to upper-right) */}
-    <rect x="4" y="2" width="1" height="1" fill="#000"/>
-    <rect x="5" y="1" width="5" height="1" fill="#000"/>
-    <rect x="10" y="2" width="1" height="1" fill="#000"/>
-    {/* right wall */}
-    <rect x="11" y="3" width="1" height="4" fill="#000"/>
-    {/* bottom edge */}
-    <rect x="10" y="7" width="1" height="1" fill="#000"/>
-    <rect x="5"  y="8" width="5" height="1" fill="#000"/>
-    <rect x="4"  y="7" width="1" height="1" fill="#000"/>
-    {/* left wall (the open/pouring side) */}
-    <rect x="4" y="3" width="1" height="1" fill="#000"/>
-    <rect x="4" y="6" width="1" height="1" fill="#000"/>
-
-    {/* ── teal top face of bucket (the lid / angled top plane) ── */}
-    <rect x="5" y="2"  width="5" height="1" fill="#008080"/>
-    <rect x="5" y="3"  width="5" height="1" fill="#008080"/>
-    {/* teal highlight strip */}
-    <rect x="6" y="2"  width="3" height="1" fill="#00c8c8"/>
-
-    {/* ── white front face of bucket ── */}
-    <rect x="5" y="4" width="5" height="1" fill="#fff"/>
-    <rect x="5" y="5" width="5" height="1" fill="#fff"/>
-    <rect x="5" y="6" width="5" height="1" fill="#fff"/>
-    <rect x="5" y="7" width="5" height="1" fill="#fff"/>
-
-    {/* ── teal shadow on right inside edge ── */}
-    <rect x="10" y="3" width="1" height="4" fill="#008080"/>
-
-    {/* ── spout / drip stream from bottom-left corner ── */}
-    <rect x="3" y="7" width="1" height="1" fill="#000"/>
-    <rect x="3" y="8" width="1" height="1" fill="#000"/>
-    <rect x="2" y="9" width="1" height="1" fill="#000"/>
-
-    {/* ── single teardrop drop ── */}
-    {/* pointed tip */}
-    <rect x="2" y="10" width="1" height="1" fill="#000"/>
-    {/* body */}
-    <rect x="1" y="11" width="3" height="1" fill="#000"/>
-    <rect x="1" y="12" width="3" height="1" fill="#000"/>
-    {/* rounded base */}
-    <rect x="2" y="13" width="1" height="1" fill="#000"/>
-
-  </svg>
-);
-
 // Map each tool to its Win98 MS Paint icon from react-old-icons (or inline SVG for shape tools)
 const TOOL_ICONS: Record<Tool, React.ReactNode> = {
   pencil:  <PaintPencil      size={22} />,
@@ -127,7 +61,7 @@ const TOOL_ICONS: Record<Tool, React.ReactNode> = {
   line:    <PaintCurve       size={22} />,
   rect:    <RectIcon />,
   ellipse: <EllipseIcon />,
-  fill:    <FillIcon />,
+  fill:    <PaintFill        size={22} />,
 };
 
 const TOOLS: Array<{ id: Tool; label: string }> = [
