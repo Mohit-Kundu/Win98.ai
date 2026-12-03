@@ -68,3 +68,17 @@
   flex: 1;
   min-width: 0;
 }
+
+.clippy-hint p { margin: 0 0 6px; }
+.clippy-examples { list-style: none; margin: 0; padding: 0; }
+.clippy-example {
+  background: none;
+  border: none;
+  box-shadow: none;
+  min-width: 0;
+  padding: 2px 0;
+  color: #0000ee;
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+}

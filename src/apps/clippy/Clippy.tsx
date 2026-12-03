@@ -9,6 +9,14 @@ import { nextChatId, priorTurns, useChatStore, type StepLine } from './chatStore
 import { animationForToolStart, animationForToolSuccess } from './toolAnimations';
 import './clippy.css';
 
+const EXAMPLE_PROMPTS = [
+  'Create a folder called Projects in My Documents',
+  'Write a short report on renewable energy',
+  'Find files about invoices',
+  'Generate an image of a sunset and save it as sunset.png',
+  'Organize the files on my desktop',
+];
+
 export interface ClippyDeps {
   run: (run: OrchestratorRun) => Promise<OrchestratorResult>;
   confirm: OrchestratorRun['confirm'];
@@ -205,7 +213,21 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
           </div>
           <div className="window-body clippy-body">
             <div className="clippy-log sunken-panel" ref={logRef} role="log" aria-live="polite" data-testid="clippy-log">
-              {messages.length === 0 && !running && <p className="clippy-hint">It looks like you want help. Ask me to do something.</p>}
+              {messages.length === 0 && !running && (
+                <div className="clippy-hint">
+                  <p>It looks like you want help. Ask me to do something.</p>
+                  <p>Try one of these (click to fill the message box):</p>
+                  <ul className="clippy-examples" data-testid="clippy-examples">
+                    {EXAMPLE_PROMPTS.map((ex) => (
+                      <li key={ex}>
+                        <button type="button" className="clippy-example" onClick={() => setText(ex)}>
+                          {ex}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {messages.map((m) =>
                 m.role === 'user' ? (
                   <div key={m.id} className="clippy-message clippy-user" data-testid="clippy-message" data-role="user">
