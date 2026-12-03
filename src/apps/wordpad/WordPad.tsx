@@ -16,6 +16,7 @@ import {
 import { AiMenu, PreviewPanel, useWordPadAi } from './AiAssistant';
 import type { AppProps } from '../../desktop/appRegistry';
 import { ConfirmDialog, MessageBox, PromptDialog, SaveChangesDialog } from '../../ui/dialogs';
+import { FilePickerDialog } from '../../ui/FilePickerDialog';
 import { registerCloseGuard } from '../../store/windows';
 import { editorExtensions } from './extensions';
 import { useContextProvider } from '../../ai/context';
@@ -36,6 +37,8 @@ type Dlg =
   | { kind: 'message'; title: string; text: string }
   | { kind: 'confirm'; title: string; text: string; yes: string; no: string; onYes: () => void; onNo?: () => void }
   | { kind: 'prompt'; title: string; label: string; initial: string; onSubmit: (v: string) => void }
+  | { kind: 'open'; onPick: (path: string) => void }
+  | { kind: 'saveAs'; initialName: string; startPath: string; onPick: (path: string) => void }
   | { kind: 'saveChanges'; onYes: () => void; onNo: () => void };
 
 /** Stable string form of a document, so edits and stored copies compare equal when they match. */
@@ -279,11 +282,10 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
 
   const saveAs = (after?: () => void) =>
     setDlg({
-      kind: 'prompt',
-      title: 'Save As',
-      label: 'File name:',
-      initial: file?.path ?? `${DEFAULT_DOC_DIR}Untitled.wpd`,
-      onSubmit: (v) => {
+      kind: 'saveAs',
+      initialName: file ? baseName(file.path) : 'Untitled.wpd',
+      startPath: file ? file.path.replace(/[^\\/]*$/, '') : DEFAULT_DOC_DIR,
+      onPick: (v) => {
         setDlg(null);
         if (v.trim() === '') return;
         const path = withDir(v, DEFAULT_DOC_DIR);
@@ -346,13 +348,10 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
     setMenu(null);
     confirmDiscard(() =>
       setDlg({
-        kind: 'prompt',
-        title: 'Open',
-        label: 'File name:',
-        initial: DEFAULT_DOC_DIR,
-        onSubmit: (v) => {
+        kind: 'open',
+        onPick: (path) => {
           setDlg(null);
-          void wordpadFiles.load({ path: withDir(v, DEFAULT_DOC_DIR) }).then((r) => {
+          void wordpadFiles.load({ path }).then((r) => {
             if (!r.ok) return showError(r.error.message);
             setFile(toOpenFile(r.value));
             applyDoc(r.value.doc);
@@ -564,6 +563,27 @@ export function WordPad({ windowId, launchArgs }: AppProps) {
           message={`Save changes to ${file ? file.path : 'Untitled'}?`}
           onYes={dlg.onYes}
           onNo={dlg.onNo}
+          onCancel={() => setDlg(null)}
+        />
+      )}
+      {dlg?.kind === 'open' && (
+        <FilePickerDialog
+          startPath={file ? file.path.replace(/[^\\/]*$/, '') : DEFAULT_DOC_DIR}
+          extensions={['wpd', 'txt', 'md', 'docx']}
+          filterLabel=".wpd, .docx, .txt, .md"
+          onPick={dlg.onPick}
+          onCancel={() => setDlg(null)}
+        />
+      )}
+      {dlg?.kind === 'saveAs' && (
+        <FilePickerDialog
+          title="Save As"
+          mode="save"
+          initialName={dlg.initialName}
+          startPath={dlg.startPath}
+          extensions={['wpd', 'txt', 'md', 'docx']}
+          filterLabel=".wpd, .docx, .txt, .md"
+          onPick={dlg.onPick}
           onCancel={() => setDlg(null)}
         />
       )}

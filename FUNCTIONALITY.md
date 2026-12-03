@@ -49,6 +49,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Insert images from the file system.
 - Undo and redo.
 - Inch ruler bar above the page with draggable left and right margin markers (margins are not saved with the document).
+- File > Open and File > Save As show a file browser (a Location dropdown listing the parent folders, Up and New Folder buttons with the same flat folder icons as the Explorer toolbar (green arrow for Up, green plus for New Folder), folder and file list, File name) limited to `.wpd`, `.docx`, `.txt` and `.md`. Typing a name or full path also works. Save As starts in the open file's folder and still asks before replacing an existing file.
 - New, Open, Save, Save As (`.wpd`, `.docx`, `.txt` or `.md`; a name with no extension becomes `.wpd`). Opening a `.docx` keeps headings, bold, italic, underline and lists. Images, tables and page layout are not imported. Saving as `.docx` embeds PNG, JPEG, GIF and BMP images.
 - Reads and writes `.txt` and `.md` as plain text.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).

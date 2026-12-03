@@ -31,6 +31,46 @@
   word-break: break-word;
 }
 
+.ui-modal:has(.ui-picker) {
+  width: 400px;
+  max-width: 90vw;
+}
+.ui-picker-look,
+.ui-picker-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.ui-picker-look label,
+.ui-picker-field label {
+  white-space: nowrap;
+}
+.ui-picker-look input,
+.ui-picker-field input {
+  flex: 1;
+}
+.ui-picker-list {
+  height: 180px;
+  overflow-y: auto;
+  background: #fff;
+  margin-bottom: 6px;
+}
+.ui-picker-row {
+  padding: 1px 4px;
+  cursor: default;
+  user-select: none;
+  white-space: nowrap;
+}
+.ui-picker-row.selected {
+  background: navy;
+  color: #fff;
+}
+.ui-picker-empty {
+  padding: 4px;
+  color: grey;
+}
+
 /* Shared AI busy cues: hourglass over the whole app window, and a sunken (pressed) AI button. */
 .ai-busy,
 .ai-busy * {
@@ -41,3 +81,23 @@ button.ai-busy-btn:disabled {
   padding-top: 3px;
   padding-left: 9px;
 }
+
+.ui-picker-types {
+  margin: 0;
+  font-size: 11px;
+}
+
+.ui-picker-look select {
+  flex: 1;
+  min-width: 0;
+}
+.ui-picker-icon {
+  min-width: 0;
+  width: 26px;
+  height: 23px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+

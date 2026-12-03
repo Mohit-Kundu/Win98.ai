@@ -66,7 +66,7 @@ test('WordPad headings, bold, and bullets persist through save, Explorer reopen,
   await wp.getByRole('menuitem', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Save As' });
   await dialog.getByLabel('File name:').fill(`C:\\My Documents\\${FILE_NAME}`);
-  await dialog.getByRole('button', { name: 'OK' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(wp.getByRole('status')).toContainText(FILE_NAME);
   await expect(wp.getByRole('status')).not.toContainText('*');
 
