@@ -309,3 +309,30 @@ describe('Clippy Small talk replies', () => {
     expect(history.map((h) => h.text.split('\n')[0])).toEqual(['create a folder called X', 'Done.']);
   });
 });
+
+describe('Clippy close and reopen', () => {
+  it('clears the conversation when the chat is closed and shows the empty chat on reopen', async () => {
+    const run = vi.fn(async () => result({ finalText: 'reply one' }));
+    render(<Clippy deps={{ run, buildContext: () => ({}) }} />);
+    await sendMessage('first');
+    await waitFor(() => expect(screen.getAllByTestId('clippy-message')).toHaveLength(2));
+    fireEvent.click(screen.getByLabelText('Close'));
+    expect(screen.queryByTestId('clippy-chat')).toBeNull();
+    act(() => useChatStore.getState().setOpen(true));
+    expect(screen.queryAllByTestId('clippy-message')).toHaveLength(0);
+    expect(screen.getByTestId('clippy-examples')).toBeTruthy();
+  });
+
+  it('drops the reply of a run that finishes after the chat was closed', async () => {
+    let finish!: (r: OrchestratorResult) => void;
+    const run = vi.fn(() => new Promise<OrchestratorResult>((resolve) => (finish = resolve)));
+    render(<Clippy deps={{ run, buildContext: () => ({}) }} />);
+    await sendMessage('slow');
+    await waitFor(() => expect(screen.getByTestId('clippy-running')).toBeTruthy());
+    fireEvent.click(screen.getByLabelText('Close'));
+    await act(async () => finish(result({ finalText: 'late reply' })));
+    act(() => useChatStore.getState().setOpen(true));
+    expect(screen.queryAllByTestId('clippy-message')).toHaveLength(0);
+    expect(useChatStore.getState().running).toBe(false);
+  });
+});

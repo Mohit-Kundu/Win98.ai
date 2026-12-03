@@ -90,6 +90,14 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
     [],
   );
 
+  // Closing the chat cancels a run in flight and clears the typed text.
+  useEffect(() => {
+    if (open) return;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setText('');
+  }, [open]);
+
   useEffect(() => {
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -164,7 +172,10 @@ export function Clippy({ deps }: { deps?: Partial<ClippyDeps> }) {
         stoppedBy: 'error',
       };
     }
+    // The chat was closed during the run: it was cleared already, so drop the late result.
+    const closed = controller.signal.aborted && abortRef.current !== controller;
     abortRef.current = null;
+    if (closed) return;
 
     const s = useChatStore.getState();
     // Steps that never finished (aborted mid-run) must not stay "running".

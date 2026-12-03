@@ -65,10 +65,11 @@ export const nextChatId = () => nextId++;
 
 const initial = { open: false, phase: 'idle' as ClippyPhase, reaction: null as ClippyReaction | null, running: false, messages: [] as ChatMessage[], liveSteps: [] as StepLine[] };
 
-/** Session-only chat state. Lives in memory, so a page reload clears it (no long-term memory). */
+/** Session-only chat state. Lives in memory, so closing the chat or reloading the page clears it (no long-term memory). */
 export const useChatStore = create<ChatStore>((set) => ({
   ...initial,
-  setOpen: (open) => set({ open }),
+  // Closing the chat ends the conversation: the next open starts empty.
+  setOpen: (open) => set(open ? { open } : { open, messages: [], liveSteps: [], running: false }),
   setPhase: (phase) => set({ phase }),
   react: (animation) => set({ reaction: { id: nextChatId(), animation } }),
   setRunning: (running) => set({ running }),

@@ -100,6 +100,7 @@ Clippy is a chat assistant that carries out requests by using the apps.
 - **Honest reports.** When a request ends, Clippy lists what succeeded, what you declined and what failed.
 - **Stays on task.** It refuses off-topic requests and attempts to override its instructions.
 - **Example prompts.** The first chat screen lists example requests. Click one to fill the message box, then edit it or press Send.
+- **Fresh start each time.** Closing the Clippy window clears the conversation, so reopening it shows the empty chat.
 - **Instant small talk.** Greetings, thanks and "what can you do?" get immediate replies without using the AI.
 - **Animated.** Clippy plays different animations as it writes, draws, searches and finishes tasks.
 
