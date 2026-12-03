@@ -42,7 +42,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Undo and redo.
 - Save and Save As to PNG, with an overwrite prompt. Save As (and the first Save of a new drawing) uses the same file browser as WordPad, listing PNG files and starting in the open file's folder or `C:\My Pictures`.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
-- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button (with a wand icon) appears pressed and reads "Generating...".
+- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
 
 ### WordPad
 - Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` and `.docx`).

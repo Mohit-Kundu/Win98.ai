@@ -39,20 +39,6 @@ const EllipseIcon = () => (
   </svg>
 );
 
-// Pixel-art magic wand with sparkle for the AI Automate button
-const WandIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shapeRendering="crispEdges" aria-hidden="true">
-    <rect x="3" y="11" width="2" height="2" fill="#000"/>
-    <rect x="5" y="9" width="2" height="2" fill="#000"/>
-    <rect x="7" y="7" width="2" height="2" fill="#800000"/>
-    <rect x="9" y="5" width="2" height="2" fill="#800000"/>
-    <rect x="12" y="1" width="2" height="6" fill="#ff0"/>
-    <rect x="10" y="3" width="6" height="2" fill="#ff0"/>
-    <rect x="12" y="3" width="2" height="2" fill="#fff"/>
-    <rect x="1" y="1" width="2" height="2" fill="#0000ff"/>
-    <rect x="1" y="7" width="2" height="2" fill="#008080"/>
-  </svg>
-);
 // Map each tool to its Win98 MS Paint icon from react-old-icons (or inline SVG for shape tools)
 const TOOL_ICONS: Record<Tool, React.ReactNode> = {
   pencil:  <PaintPencil      size={22} />,
@@ -566,7 +552,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
           disabled={aiLoading}
           onClick={() => setAiOpen(true)}
         >
-          {aiLoading ? 'Generating...' : <>Generate... <WandIcon /></>}
+          {aiLoading ? 'Generating...' : 'Generate...'}
         </button>
       </div>
       <div className="paint-main">
