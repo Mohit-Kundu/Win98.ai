@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SearchFilesInput } from '../../actions';
-import { FilterIcon } from './ToolbarIcons';
 
 export type SearchFilterValues = Omit<SearchFilesInput, 'text' | 'limit'>;
 
@@ -111,7 +110,9 @@ export function SearchBar({ busy, onSearch, onClear, active }: {
             setSub(null);
           }}
         >
-          <FilterIcon />
+          <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M1 1h12L8.5 7v5.5l-3-1.5V7z" fill={activeCount ? '#000080' : '#808080'} stroke="#000" strokeLinejoin="round" />
+          </svg>
             <span>{activeCount > 0 ? `Filter (${activeCount})` : 'Filter'}</span>
         </button>
         {open && (

@@ -9,7 +9,7 @@ export function registerWordPad(): void {
   registerApp({
     id: 'wordpad',
     title: 'WordPad',
-    icon: 'document',
+    icon: 'wordpad',
     component: WordPad,
     fileExtensions: ['wpd', 'txt', 'md'],
     singleInstance: false,

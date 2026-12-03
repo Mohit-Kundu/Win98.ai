@@ -9,7 +9,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Taskbar, Start menu and desktop icons (drag to rearrange; positions are saved). Right-click an icon for Open and Delete.
 - Applications cannot be deleted. Pressing Delete on a desktop icon, or choosing Delete from its menu, shows "System Applications cannot be deleted". Dragging an icon onto the Recycle Bin shows the same message and the icon returns to its place.
 - A Recycle Bin icon on the desktop shows whether the bin is empty or full.
-- Desktop, Start menu and Explorer icons (folder, Paint, document, application, drive) come from the `react-old-icons` pack, mapped in `src/desktop/icons.tsx`. The Recycle Bin icons and Explorer toolbar icons are Windows 98 PNGs from windowsicons.alexmeub.com in `public/icons`. The Command Prompt and assistant icons are inline SVG.
+- Desktop, Start menu and Explorer icons (folder, Paint, document, WordPad, application, assistant, drive, Recycle Bin) are Windows 98 PNGs, mapped in `src/desktop/icons.tsx`. The Explorer toolbar icons are inline SVG: a closed folder with a plus (New Folder), a green upward arrow (Upload), a blue sparkle (Organize with AI) and a funnel (Filter). The Command Prompt icon is inline SVG.
 - Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
 
 ### Virtual file system
@@ -42,7 +42,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Undo and redo.
 - Save and Save As to PNG, with an overwrite prompt.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
-- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
+- AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button (with a wand icon) appears pressed and reads "Generating...".
 
 ### WordPad
 - Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` only).

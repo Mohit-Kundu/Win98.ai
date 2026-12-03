@@ -20,3 +20,4 @@
 .paint:focus { outline: none; }
 .paint, .paint-tools, .paint-size, .paint-surface { cursor: default; }
 .paint-surface .canvas-container { display: block; cursor: default; }
+.paint-ai-btn { display: inline-flex; align-items: center; gap: 4px; }

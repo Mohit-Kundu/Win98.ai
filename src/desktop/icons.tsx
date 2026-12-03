@@ -1,16 +1,9 @@
-import type { ComponentType, ReactElement } from 'react';
-import {
-  Windows95Application,
-  Windows95TextFile,
-  Windows98Paint,
-  WindowsFolder,
-  WindowsHardDrive,
-} from 'react-old-icons';
+import type { ReactElement } from 'react';
 
 /** Small local retro icon set (inline SVG, no dependency). */
-export type IconName = 'folder' | 'paint' | 'document' | 'terminal' | 'assistant' | 'app' | 'recycleBinEmpty' | 'recycleBinFull' | 'drive';
+export type IconName = 'folder' | 'paint' | 'document' | 'wordpad' | 'terminal' | 'assistant' | 'app' | 'recycleBinEmpty' | 'recycleBinFull' | 'drive';
 
-const shapes: Record<IconName, ReactElement> = {
+const shapes: Partial<Record<IconName, ReactElement>> = {
   drive: (
     <>
       <path d="M2 14l4-6h20l4 6z" fill="#e0e0e0" stroke="#000" />
@@ -77,30 +70,19 @@ const shapes: Record<IconName, ReactElement> = {
   ),
 };
 
-/** Icons drawn as 32x32 pixel-art PNGs in public/icons instead of inline SVG. */
+/** 32x32 PNGs from the Windows 98 set at windowsicons.alexmeub.com, stored in public/icons. */
 const bitmaps: Partial<Record<IconName, string>> = {
+  folder: '/icons/folder.png',
+  paint: '/icons/paint.png',
+  document: '/icons/document.png',
+  wordpad: '/icons/wordpad.png',
+  assistant: '/icons/assistant.png',
+  app: '/icons/app.png',
+  drive: '/icons/drive.png',
   recycleBinEmpty: '/icons/recycle-empty.png',
   recycleBinFull: '/icons/recycle-full.png',
 };
-
-/** Icons taken from the react-old-icons pack; the rest use bitmaps or inline SVG. */
-const packIcons: Partial<Record<IconName, ComponentType<{ size?: number }>>> = {
-  folder: WindowsFolder,
-  paint: Windows98Paint,
-  document: Windows95TextFile,
-  app: Windows95Application,
-  drive: WindowsHardDrive,
-};
 export function Icon({ name, size = 32 }: { name: IconName; size?: number }) {
-  const Pack = packIcons[name];
-  if (Pack) {
-    // The pack sets alt to the icon name, which would leak into accessible names.
-    return (
-      <span aria-hidden="true" style={{ display: 'inline-flex' }}>
-        <Pack size={size} />
-      </span>
-    );
-  }
   const src = bitmaps[name];
   if (src) {
     return (
