@@ -145,3 +145,8 @@ Example requests:
 Built with React, TypeScript, Vite, 98.css, Dexie, Tiptap, Fabric and Express.
 
 Clippy sprites and animations derive from Microsoft Agent assets, which the package's MIT license does not cover. They are used here for a non-commercial demo. Confirm the terms before redistributing or using commercially.
+
+## License
+
+The project's own code is released under the [MIT License](LICENSE). The license does not cover Microsoft's trademarks or artwork (Windows 98 styling, Clippy). Those remain the property of Microsoft.
+
