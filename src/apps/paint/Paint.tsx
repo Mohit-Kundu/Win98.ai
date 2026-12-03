@@ -631,7 +631,7 @@ export function Paint({ windowId, launchArgs }: AppProps) {
           disabled={aiLoading}
           onClick={() => setAiOpen(true)}
         >
-          {aiLoading ? 'Generating...' : <>AI Automate... <WandIcon /></>}
+          {aiLoading ? 'Generating...' : <>Generate... <WandIcon /></>}
         </button>
       </div>
       <div className="paint-main">
