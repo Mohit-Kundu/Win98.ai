@@ -42,7 +42,7 @@ test.describe('Paint AI generation', () => {
     await paint.getByRole('button', { name: 'Save As...' }).click();
     const saveAs = page.getByRole('dialog', { name: 'Save As' });
     await saveAs.getByRole('textbox').fill('ai-apple.png');
-    await saveAs.getByRole('button', { name: 'OK' }).click();
+    await saveAs.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(paint.locator('.status-bar-field')).toHaveText('C:\\My Pictures\\ai-apple.png');
     const saved = await canvasDataUrl(canvas);
 

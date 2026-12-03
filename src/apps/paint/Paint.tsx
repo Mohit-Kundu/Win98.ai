@@ -4,7 +4,8 @@ import { PaintPencil, PaintBrush, PaintErasercolor, PaintCurve } from 'react-old
 import { documentActions, imageActions, readImageFile, type Result } from '../../actions';
 import { fitWithin, MAX_SIDE, runAutomate } from './aiImage';
 import { err, ok } from '../../../shared/errors';
-import { ConfirmDialog, MessageBox, PromptDialog, SaveChangesDialog } from '../../ui/dialogs';
+import { ConfirmDialog, MessageBox, SaveChangesDialog } from '../../ui/dialogs';
+import { FilePickerDialog } from '../../ui/FilePickerDialog';
 import { registerCloseGuard } from '../../store/windows';
 import type { AppProps } from '../../desktop/appRegistry';
 import { HistoryStack } from './history';
@@ -710,11 +711,14 @@ export function Paint({ windowId, launchArgs }: AppProps) {
 
       {dialog?.kind === 'message' && <MessageBox title="Paint" message={dialog.text} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'saveAs' && (
-        <PromptDialog
+        <FilePickerDialog
           title="Save As"
-          label="File name (saved as PNG in C:\My Pictures unless a path is given)"
-          initialValue={`${baseName(file.path)}.png`}
-          onSubmit={submitSaveAs}
+          mode="save"
+          initialName={`${baseName(file.path)}.png`}
+          startPath={file.path ? file.path.replace(/[^\\/]*$/, '') : DEFAULT_DIR}
+          extensions={['png']}
+          filterLabel=".png"
+          onPick={submitSaveAs}
           onCancel={() => {
             afterSave.current = null;
             setDialog(null);
