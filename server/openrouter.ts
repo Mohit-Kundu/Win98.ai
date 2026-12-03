@@ -1,17 +1,15 @@
 import type { z } from 'zod';
-import { ContentSchema, MetadataResponseSchema, OrganizeResponseSchema, SearchQueryResponseSchema, TextTransformResponseSchema } from '../shared/api-contracts.js';
+import { ContentSchema, MetadataResponseSchema, OrganizeResponseSchema, TextTransformResponseSchema } from '../shared/api-contracts.js';
 import type { ChatRequest, ChatResponse, Content } from '../shared/api-contracts.js';
 import { GeminiError } from './geminiClient.js';
 import type { GeminiClient } from './geminiClient.js';
 import {
   METADATA_SCHEMA,
   ORGANIZE_SCHEMA,
-  SEARCH_SCHEMA,
   SYSTEM_INSTRUCTION,
   metadataPrompt,
   organizePrompt,
   parseJson,
-  searchPrompt,
   transformPrompt,
 } from './gemini.js';
 import { createLogger } from './logger.js';
@@ -269,10 +267,6 @@ export function createOpenRouterClient(opts: Options): GeminiClient {
       if (req.text) extra.push({ type: 'text', text: `File content:\n${req.text}` });
       if (req.imageBase64) extra.push({ type: 'image_url', image_url: { url: `data:${req.mime};base64,${req.imageBase64}` } });
       return json(MetadataResponseSchema, METADATA_SCHEMA, 'metadata', metadataPrompt(req), extra, signal);
-    },
-
-    searchQuery(req, signal) {
-      return json(SearchQueryResponseSchema, SEARCH_SCHEMA, 'search_query', searchPrompt(req), [], signal);
     },
 
     organize(req, signal) {

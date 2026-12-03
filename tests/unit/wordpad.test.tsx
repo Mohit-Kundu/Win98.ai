@@ -70,8 +70,33 @@ describe('wordpadFiles', () => {
     expect(loaded.ok && tiptapToPlainText(loaded.value.doc)).toBe('Head\nbold');
   });
 
-  it('converts markdown subset', () => {
-    expect(markdownToHtml('## H\ntext *i*')).toBe('<h2>H</h2><p>text <em>i</em></p>');
+  it('saves and reopens .docx keeping formatting', async () => {
+    const doc = htmlToTiptapJson('<h1>Head</h1><p>plain <strong>bold</strong> <em>it</em> <u>un</u></p><ul><li><p>a</p></li><li><p>b</p></li></ul><ol><li><p>one</p></li></ol>');
+    const s = await wordpadFiles.save({ path: uniq('docx'), doc });
+    if (!s.ok) throw new Error(s.error.message);
+    expect(s.value.format).toBe('docx');
+    const bytes = await wordpadFiles.readBytes(s.value.fileId);
+    if (!bytes.ok) throw new Error('read failed');
+    expect(bytes.value.node.mime).toContain('wordprocessingml');
+    expect(new Uint8Array(bytes.value.bytes.slice(0, 2))).toEqual(new Uint8Array([0x50, 0x4b]));
+    const loaded = await wordpadFiles.load({ fileId: s.value.fileId });
+    if (!loaded.ok) throw new Error(loaded.error.message);
+    expect(loaded.value.format).toBe('docx');
+    const json = JSON.stringify(loaded.value.doc);
+    expect(json).toContain('"heading"');
+    expect(json).toContain('"bold"');
+    expect(json).toContain('"italic"');
+    expect(json).toContain('"underline"');
+    expect(json).toContain('"bulletList"');
+    expect(json).toContain('"orderedList"');
+    expect(tiptapToPlainText(loaded.value.doc)).toBe('Head\nplain bold it un\na\nb\none');
+  });
+  it('rejects a file with a .docx name that is not a Word document', async () => {
+    const f = await mkText('docx', 'not a zip');
+    const r = await wordpadFiles.load({ fileId: f.fileId });
+    expect(!r.ok && r.error.code).toBe('VALIDATION');
+  });
+  it('converts markdown subset', () => {    expect(markdownToHtml('## H\ntext *i*')).toBe('<h2>H</h2><p>text <em>i</em></p>');
   });
 });
 

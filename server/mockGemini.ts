@@ -8,14 +8,11 @@ import type {
   ChatRequest,
   ChatResponse,
   Content,
-  FileType,
   GenerateImageResponse,
   MetadataRequest,
   MetadataResponse,
   OrganizeRequest,
   OrganizeResponse,
-  SearchQueryRequest,
-  SearchQueryResponse,
   TextTransformRequest,
   TextTransformResponse,
 } from '../shared/api-contracts.js';
@@ -207,48 +204,6 @@ function mockMetadata(req: MetadataRequest): MetadataResponse {
   };
 }
 
-const DAY = 86_400_000;
-const FILLER = /\b(?:the|a|an|document|documents|file|files|about|on|regarding|find|show|me|my|from|of|that|is|are|i|made|created|modified|edited|saved)\b/gi;
-
-function mockSearchQuery(req: SearchQueryRequest): SearchQueryResponse {
-  const now = Date.parse(req.now);
-  const q = req.query.toLowerCase();
-  let rest = q;
-  const out: SearchQueryResponse = { terms: '' };
-
-  const typeWords: Array<[RegExp, FileType]> = [
-    [/\bpdfs?\b/, 'pdf'],
-    [/\b(?:images?|pictures?|photos?|pngs?)\b/, 'png'],
-    [/\bjpe?gs?\b/, 'jpg'],
-    [/\bmarkdown\b/, 'md'],
-  ];
-  for (const [re, t] of typeWords) {
-    if (re.test(rest)) {
-      out.type = t;
-      rest = rest.replace(re, ' ');
-      break;
-    }
-  }
-
-  const ranges: Array<[RegExp, [number, number]]> = [
-    [/\blast week\b/, [now - 7 * DAY, now]],
-    [/\blast month\b/, [now - 30 * DAY, now]],
-    [/\byesterday\b/, [now - 2 * DAY, now - DAY]],
-    [/\btoday\b/, [now - DAY, now]],
-  ];
-  for (const [re, range] of ranges) {
-    if (re.test(rest)) {
-      if (/\b(?:modified|edited|updated|changed)\b/.test(q)) out.modifiedRange = range;
-      else out.createdRange = range;
-      rest = rest.replace(re, ' ');
-      break;
-    }
-  }
-
-  out.terms = rest.replace(FILLER, ' ').replace(/\s+/g, ' ').trim();
-  return out;
-}
-
 function leaf(p: string): string {
   return (p.split(/[\\/]/).pop() ?? '').toLowerCase();
 }
@@ -295,7 +250,6 @@ export function createMockGeminiClient(opts: MockGeminiOptions = {}): GeminiClie
       return { mimeType: 'image/png', dataBase64: fs.readFileSync(stubPng).toString('base64') };
     },
     metadata: async (req) => (injectFailure(), mockMetadata(req)),
-    searchQuery: async (req) => (injectFailure(), mockSearchQuery(req)),
     organize: async (req) => (injectFailure(), mockOrganize(req)),
     textTransform: async (req) => (injectFailure(), mockTextTransform(req)),
   };

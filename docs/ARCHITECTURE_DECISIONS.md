@@ -35,7 +35,7 @@ License note: the package code is MIT. The Clippy sprites and animations are der
 
 ## ADR-6: Document and drawing storage formats
 
-WordPad stores TipTap JSON (`.wpd`, `{ version: 1, doc }`). Images are referenced by `vfsId`, never `src`. AI-produced HTML is sanitized with a DOMPurify allow-list. Paint stores flat PNG. Content is stored as `ArrayBuffer` for Safari compatibility.
+WordPad stores TipTap JSON (`.wpd`, `{ version: 1, doc }`). Images are referenced by `vfsId`, never `src`. AI-produced HTML is sanitized with a DOMPurify allow-list. WordPad also opens and saves `.docx` (mammoth to sanitized HTML on open, docx library on save). Paint stores flat PNG. Content is stored as `ArrayBuffer` for Safari compatibility.
 
 ## ADR-7: Paint eraser
 

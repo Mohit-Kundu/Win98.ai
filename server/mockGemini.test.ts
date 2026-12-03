@@ -62,7 +62,7 @@ describe('Mock_Gemini', () => {
     expect(byHeader.body.functionCalls[0].name).toBe('create_folder');
   });
 
-  it('returns a stub PNG, deterministic metadata, search, organize and text transforms', async () => {
+  it('returns a stub PNG, deterministic metadata, organize and text transforms', async () => {
     const a = app();
     const img = await request(a).post('/api/generate-image').send({ prompt: 'x' });
     expect(Buffer.from(img.body.dataBase64, 'base64').equals(fs.readFileSync(DEFAULT_STUB_PNG))).toBe(true);
@@ -70,8 +70,6 @@ describe('Mock_Gemini', () => {
     const meta = await request(a).post('/api/metadata').send({ name: 'ml-intro.txt', mime: 'text/plain', kind: 'text', text: 'Intro to Machine Learning' });
     expect(meta.body).toMatchObject({ category: 'Technology/AI' });
 
-    const sq = await request(a).post('/api/search-query').send({ query: 'the document about machine learning', now: '2026-01-15T00:00:00Z' });
-    expect(sq.body).toEqual({ terms: 'machine learning' });
 
     const org = await request(a)
       .post('/api/organize')

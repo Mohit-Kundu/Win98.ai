@@ -25,7 +25,6 @@ Feature (Clippy, CMD, Explorer, WordPad, Paint, metadata)
 | Clippy chat | Clippy window | `/api/chat` | Runs multi-step requests through the tool loop. |
 | CMD natural language | `ai <instruction>`, `nl on` / `nl off` | `/api/chat` | Same tool loop as Clippy, with CMD as the active app. |
 | File analysis | Runs in the background on new or changed files | `/api/metadata` | Adds a title, description, category and tags to a file. |
-| Natural-language search | Explorer search bar | `/api/search-query` | Turns a sentence into keywords, a file type and date ranges. |
 | Organize with AI | Explorer button | `/api/organize` | Proposes a destination folder for each selected file. |
 | WordPad AI | WordPad AI menu | `/api/text-transform` | Generate, rewrite, summarize, proofread, expand. |
 | Paint AI Automate | Paint button | `/api/generate-image` | Generates a picture and places it on the canvas. |
@@ -207,7 +206,7 @@ If a create tool targets an existing file without `overwrite`, it returns `CONFL
 `src/actions/metadataService.ts` analyzes files in the background.
 
 - **Triggers.** It starts when a file is created or its content changes. On startup it resumes any file left `pending`. "Retry analysis" in the Explorer context menu re-queues a file whose analysis failed.
-- **Supported files.** Text (`.txt`, `.md`, `.wpd`), images (`.png`, `.jpg`, `.jpeg`) and PDFs.
+- **Supported files.** Text (`.txt`, `.md`, `.wpd`, `.docx`), images (`.png`, `.jpg`, `.jpeg`) and PDFs.
 - **What is sent.** Text up to 20,000 characters, a downscaled image, or text extracted from a PDF. Empty text files are skipped.
 - **What comes back.** A title, a short description, a category path such as `Technology/AI`, and up to 8 lowercase tags.
 - **Concurrency.** Two analyses at a time.
@@ -216,16 +215,6 @@ If a create tool targets an existing file without `overwrite`, it returns `CONFL
 - **Status.** Each file has an `aiStatus` (`pending`, `ok` or `error`) and an error message. Failures show a warning in the file list.
 
 The extracted metadata feeds search, the organizer, and the `read_file_metadata` tool.
-
-### Natural-language search
-
-`src/actions/search.ts` plans a query, then searches the local index.
-
-1. If the AI is available (`/api/health` reports it), the query goes to `/api/search-query` with the current time and known categories.
-2. If the AI is unavailable or fails, a local planner takes over. It uses `chrono-node` to read dates and phrases such as "last week", "since March" or "before 2024". Words such as modified or edited choose the modified date, and otherwise the created date is used.
-3. The plan (keywords, type, date ranges) runs against the local search index. Filters set in the UI narrow the plan.
-
-Results include a `source` of `ai` or `fallback`. Search always works without the AI.
 
 ### Organize with AI
 
@@ -277,7 +266,6 @@ All AI endpoints are `POST` with a JSON body. Each request is checked with a Zod
 | `POST /api/chat` | `contents`, `tools`, optional `systemContext` | `modelContent`, optional `text`, `functionCalls` |
 | `POST /api/generate-image` | `prompt` (up to 2,000 characters), optional `aspect` | `mimeType`, `dataBase64` |
 | `POST /api/metadata` | `name`, `mime`, `kind` (`text`, `image`, `pdf`), optional `text`, optional `imageBase64` | `title`, `description`, `category`, `tags` |
-| `POST /api/search-query` | `query`, `now`, optional `categories` | `terms`, optional `type`, `createdRange`, `modifiedRange` |
 | `POST /api/organize` | `files` (1 to 500), `folders` | `moves` (`fileId`, `destination`) |
 | `POST /api/text-transform` | `mode`, optional `text`, optional `instruction` | `text` |
 | `POST /api/log` | up to 100 log entries | 204 |
@@ -315,7 +303,7 @@ All providers implement the `GeminiClient` interface in `server/geminiClient.ts`
 
 ### Structured output
 
-`metadata`, `search-query` and `organize` ask for JSON that matches a schema. The reply is parsed and validated, and a bad reply gives `AI_FAILED`. `text-transform` returns plain text. `chat` uses the provider's tool calling.
+`metadata` and `organize` ask for JSON that matches a schema. The reply is parsed and validated, and a bad reply gives `AI_FAILED`. `text-transform` returns plain text. `chat` uses the provider's tool calling.
 
 ### Image generation
 

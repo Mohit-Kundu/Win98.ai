@@ -1,11 +1,10 @@
 import * as chrono from 'chrono-node';
-import type { FileType, SearchQueryRequest, SearchQueryResponse } from '../../shared/api-contracts';
+import type { FileType } from '../../shared/api-contracts';
 import { err, ok, type Result } from '../../shared/errors';
-import { aiClient, isAiAvailable } from '../ai/client';
 import { vfs as sharedVfs, type VfsService } from '../vfs/service';
 import { searchIndex as sharedIndex, type SearchFilters, type SearchIndex } from './searchIndex';
 
-/** Shared query planning and file search over the Search_Index (Req 5). */
+/** Shared file search over the Search_Index (Req 5). Query planning is local: raw text plus chrono-node date parsing. */
 export const DEFAULT_SEARCH_LIMIT = 50;
 export const MAX_SEARCH_LIMIT = 200;
 
@@ -48,8 +47,6 @@ export interface SearchPlan {
   type?: FileType;
   createdRange?: Range;
   modifiedRange?: Range;
-  /** `ai` when Gemini planned the query, `fallback` for raw text plus local date parsing. */
-  source: 'ai' | 'fallback';
 }
 
 export interface SearchActions {
@@ -64,17 +61,12 @@ export interface NaturalSearchInput {
 }
 
 export interface SearchService extends SearchActions {
-  planQuery(query: string): Promise<SearchPlan>;
   searchNatural(i: NaturalSearchInput): Promise<Result<{ plan: SearchPlan; hits: SearchHit[] }>>;
 }
 
 export interface SearchDeps {
   vfs?: VfsService;
   index?: SearchIndex;
-  ai?: {
-    available(): Promise<boolean>;
-    searchQuery(req: SearchQueryRequest): Promise<Result<SearchQueryResponse>>;
-  };
   now?: () => number;
 }
 
@@ -84,9 +76,9 @@ const endOfDay = (ms: number): number => startOfDay(ms) + DAY - 1;
 const MODIFIED_WORDS = /\b(?:modified|edited|updated|changed|saved)\b/i;
 const RELATIVE_SPAN = /^(?:in\s+)?(?:the\s+)?(?:last|past|previous)\s+(?:\d+\s+|few\s+)?(?:day|week|month|year)s?$/i;
 
-/** Turn raw text into terms plus date ranges, without any AI call (Req 5.4). */
-export function planWithoutAi(query: string, now: number): SearchPlan {
-  const plan: SearchPlan = { terms: query.trim(), source: 'fallback' };
+/** Turn raw text into terms plus date ranges (Req 5.4). */
+export function planQuery(query: string, now: number): SearchPlan {
+  const plan: SearchPlan = { terms: query.trim() };
   const parsed = chrono.parse(query, new Date(now));
   const first = parsed[0];
   if (!first) return plan;
@@ -128,7 +120,6 @@ function intersect(a: Range | undefined, after: number | undefined, before: numb
 export function createSearchService(deps: SearchDeps = {}): SearchService {
   const vfs = deps.vfs ?? sharedVfs;
   const index = deps.index ?? sharedIndex;
-  const ai = deps.ai ?? { available: () => isAiAvailable(), searchQuery: (r: SearchQueryRequest) => aiClient.searchQuery(r) };
   const now = deps.now ?? Date.now;
 
   const run = async (i: SearchFilesInput): Promise<Result<SearchHit[]>> => {
@@ -169,29 +160,6 @@ export function createSearchService(deps: SearchDeps = {}): SearchService {
     return ok(hits);
   };
 
-  const planQuery = async (query: string): Promise<SearchPlan> => {
-    const t = now();
-    try {
-      if (await ai.available()) {
-        await index.ready();
-        const r = await ai.searchQuery({ query: query.trim(), now: new Date(t).toISOString(), categories: index.categories().slice(0, 200) });
-        if (r.ok) {
-          const v = r.value;
-          return {
-            terms: v.terms,
-            ...(v.type ? { type: v.type } : {}),
-            ...(v.createdRange ? { createdRange: v.createdRange } : {}),
-            ...(v.modifiedRange ? { modifiedRange: v.modifiedRange } : {}),
-            source: 'ai',
-          };
-        }
-      }
-    } catch (e) {
-      console.warn('Search query planning failed, using raw text', message(e));
-    }
-    return planWithoutAi(query, t);
-  };
-
   return {
     searchFiles: async (i) => {
       try {
@@ -201,14 +169,12 @@ export function createSearchService(deps: SearchDeps = {}): SearchService {
       }
     },
 
-    planQuery,
-
     async searchNatural(i) {
       try {
         const query = i?.query?.trim() ?? '';
         const f = i?.filters ?? {};
         if (query === '' && Object.keys(f).length === 0) return err('VALIDATION', 'Enter something to search for.');
-        const plan = query === '' ? ({ terms: '', source: 'fallback' } as SearchPlan) : await planQuery(query);
+        const plan = query === '' ? ({ terms: '' } as SearchPlan) : planQuery(query, now());
         const created = intersect(plan.createdRange, f.createdAfter, f.createdBefore);
         const modified = intersect(plan.modifiedRange, f.modifiedAfter, f.modifiedBefore);
         const type = f.type ?? plan.type;

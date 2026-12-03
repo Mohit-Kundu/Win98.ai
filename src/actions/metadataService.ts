@@ -11,6 +11,7 @@ import {
   type ImagePreparer,
   type PdfTextExtractor,
 } from './metadataExtractors';
+import { docxToText } from './wordpad/docx';
 import { parseWpd, tiptapToPlainText } from './wordpad/format';
 
 /** Text sent to the AI proxy is capped by the request contract. */
@@ -41,7 +42,7 @@ type Kind = MetadataRequest['kind'];
 
 function kindOf(node: NodeRecord): Kind | null {
   const ext = extensionOf(node.name);
-  if (ext === 'txt' || ext === 'md' || ext === 'wpd') return 'text';
+  if (ext === 'txt' || ext === 'md' || ext === 'wpd' || ext === 'docx') return 'text';
   if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') return 'image';
   if (ext === 'pdf') return 'pdf';
   return null;
@@ -86,6 +87,8 @@ export function createMetadataService(deps: MetadataServiceDeps = {}): MetadataS
         const doc = parseWpd(bytes);
         if (!doc.ok) return err('VALIDATION', doc.error.message);
         text = tiptapToPlainText(doc.value);
+      } else if (extensionOf(node.name) === 'docx') {
+        text = await docxToText(bytes);
       } else {
         text = new TextDecoder().decode(bytes);
       }

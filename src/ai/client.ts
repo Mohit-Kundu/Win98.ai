@@ -6,7 +6,6 @@ import {
   HealthResponseSchema,
   MetadataResponseSchema,
   OrganizeResponseSchema,
-  SearchQueryResponseSchema,
   TextTransformResponseSchema,
   type ChatRequest,
   type ChatResponse,
@@ -17,8 +16,6 @@ import {
   type MetadataResponse,
   type OrganizeRequest,
   type OrganizeResponse,
-  type SearchQueryRequest,
-  type SearchQueryResponse,
   type TextTransformRequest,
   type TextTransformResponse,
 } from '../../shared/api-contracts';
@@ -100,8 +97,6 @@ export const aiClient = {
   metadata: (req: MetadataRequest, opts?: CallOptions): Promise<Result<MetadataResponse>> =>
     request('POST', '/api/metadata', MetadataResponseSchema, req, opts),
 
-  searchQuery: (req: SearchQueryRequest, opts?: CallOptions): Promise<Result<SearchQueryResponse>> =>
-    request('POST', '/api/search-query', SearchQueryResponseSchema, req, opts),
 
   organize: (req: OrganizeRequest, opts?: CallOptions): Promise<Result<OrganizeResponse>> =>
     request('POST', '/api/organize', OrganizeResponseSchema, req, opts),

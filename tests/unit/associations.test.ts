@@ -5,7 +5,7 @@ describe('appForFileName', () => {
   it('maps extensions case-insensitively', () => {
     const cases: Array<[string, string]> = [
       ['a.PNG', 'paint'], ['a.jpg', 'paint'], ['a.JPEG', 'paint'],
-      ['a.wpd', 'wordpad'], ['a.TXT', 'wordpad'], ['a.md', 'wordpad'],
+      ['a.wpd', 'wordpad'], ['a.DOCX', 'wordpad'], ['a.TXT', 'wordpad'], ['a.md', 'wordpad'],
       ['a.Pdf', 'pdfPreview'],
     ];
     for (const [name, app] of cases) {

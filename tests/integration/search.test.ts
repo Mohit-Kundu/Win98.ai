@@ -1,9 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SearchQueryRequest, SearchQueryResponse } from '../../shared/api-contracts';
-import { err, ok, type Result } from '../../shared/errors';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ok } from '../../shared/errors';
 import { createMockGeminiClient } from '../../server/mockGemini';
 import { createMetadataService, type MetadataService } from '../../src/actions/metadataService';
-import { createSearchService, planWithoutAi, type SearchService } from '../../src/actions/search';
+import { createSearchService, planQuery, type SearchService } from '../../src/actions/search';
 import { createSearchIndex, type SearchIndex } from '../../src/actions/searchIndex';
 import { VfsDb, ROOT_ID } from '../../src/vfs/db';
 import { VfsEmitter } from '../../src/vfs/events';
@@ -20,8 +19,6 @@ let emitter: VfsEmitter;
 let svc: VfsService;
 let index: SearchIndex;
 let meta: MetadataService;
-let searchQuery: ReturnType<typeof vi.fn<(r: SearchQueryRequest) => Promise<Result<SearchQueryResponse>>>>;
-let available: boolean;
 let search: SearchService;
 
 async function folderId(name: string): Promise<string> {
@@ -50,9 +47,7 @@ beforeEach(async () => {
   index = createSearchIndex({ vfs: svc });
   meta = createMetadataService({ vfs: svc, ai: { metadata: async (req) => ok(await mock.metadata(req, signal)) } });
   meta.start();
-  available = true;
-  searchQuery = vi.fn(async (r: SearchQueryRequest) => ok(await mock.searchQuery(r, signal)));
-  search = createSearchService({ vfs: svc, index, ai: { available: async () => available, searchQuery }, now: () => Date.now() });
+  search = createSearchService({ vfs: svc, index, now: () => Date.now() });
 });
 
 afterEach(async () => {
@@ -69,19 +64,15 @@ describe('acceptance: "the document about machine learning"', () => {
     return id;
   };
 
-  it('finds the uploaded file through AI query planning, after metadata is persisted', async () => {
+  it('finds the uploaded file after metadata is persisted', async () => {
     const id = await upload();
     const node = await svc.get(id);
     expect(node?.meta.category).toBe('Technology/AI');
     expect(node?.meta.aiStatus).toBe('ok');
 
-    searchQuery.mockImplementationOnce(async () => ok({ terms: 'machine learning' }));
     const r = await search.searchNatural({ query: 'the document about machine learning' });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(searchQuery).toHaveBeenCalledOnce();
-    expect(searchQuery.mock.calls[0]?.[0].query).toBe('the document about machine learning');
-    expect(r.value.plan.source).toBe('ai');
     expect(r.value.hits.map((h) => h.id)).toEqual([id]);
     const hit = r.value.hits[0]!;
     expect(hit).toMatchObject({
@@ -92,23 +83,6 @@ describe('acceptance: "the document about machine learning"', () => {
       category: 'Technology/AI',
     });
     expect(hit.description).toContain('machine learning');
-  });
-
-  it('finds it with raw text when AI is unavailable, without calling the planner', async () => {
-    const id = await upload();
-    available = false;
-    const r = await search.searchNatural({ query: 'the document about machine learning' });
-    expect(r.ok && r.value.plan.source).toBe('fallback');
-    expect(r.ok && r.value.hits.map((h) => h.id)).toEqual([id]);
-    expect(searchQuery).not.toHaveBeenCalled();
-  });
-
-  it('falls back to raw text when the AI planner fails', async () => {
-    const id = await upload();
-    searchQuery.mockResolvedValueOnce(err('AI_TIMEOUT', 'slow'));
-    const r = await search.searchNatural({ query: 'the document about machine learning' });
-    expect(r.ok && r.value.plan.source).toBe('fallback');
-    expect(r.ok && r.value.hits.map((h) => h.id)).toEqual([id]);
   });
 
   it('matches metadata even when the body text does not contain the words', async () => {
@@ -197,42 +171,39 @@ describe('ranking and filters', () => {
   it('applies explicit UI filters on top of the plan', async () => {
     await put('My Documents', 'ml.txt', 'machine learning');
     await put('My Documents', 'machine-learning.pdf', '%PDF-1.4', 'application/pdf');
-    available = false;
     const r = await search.searchNatural({ query: 'machine learning', filters: { type: 'pdf' } });
     expect(r.ok && r.value.hits.map((h) => h.name)).toEqual(['machine-learning.pdf']);
   });
 });
 
-describe('date phrases without AI', () => {
+describe('date phrases', () => {
   it('parses "yesterday" into a day range and removes it from the terms', () => {
     const now = new Date(2025, 5, 18, 10, 30).getTime();
-    const p = planWithoutAi('notes from yesterday', now);
+    const p = planQuery('notes from yesterday', now);
     expect(p.terms).toBe('notes from');
     expect(p.createdRange).toEqual([new Date(2025, 5, 17).getTime(), new Date(2025, 5, 17).getTime() + DAY - 1]);
   });
 
   it('uses the modified range when the query says modified, and spans "last week" up to now', () => {
     const now = new Date(2025, 5, 18, 10, 30).getTime();
-    const p = planWithoutAi('report modified last week', now);
+    const p = planQuery('report modified last week', now);
     expect(p.createdRange).toBeUndefined();
     expect(p.modifiedRange?.[1]).toBe(now);
     expect(p.modifiedRange?.[0]).toBeLessThan(now - 6 * DAY);
   });
 
   it('leaves queries without dates unchanged', () => {
-    expect(planWithoutAi('the document about machine learning', Date.now())).toEqual({
+    expect(planQuery('the document about machine learning', Date.now())).toEqual({
       terms: 'the document about machine learning',
-      source: 'fallback',
     });
   });
 
   it('finds a file created "yesterday" relative to the clock', async () => {
     const id = await put('Desktop', 'daily.txt', 'standup');
-    available = false;
-    const tomorrow = createSearchService({ vfs: svc, index, ai: { available: async () => false, searchQuery }, now: () => Date.now() + DAY });
+    const tomorrow = createSearchService({ vfs: svc, index, now: () => Date.now() + DAY });
     const r = await tomorrow.searchNatural({ query: 'standup from yesterday' });
     expect(r.ok && r.value.hits.map((h) => h.id)).toEqual([id]);
-    const older = createSearchService({ vfs: svc, index, ai: { available: async () => false, searchQuery }, now: () => Date.now() + 5 * DAY });
+    const older = createSearchService({ vfs: svc, index, now: () => Date.now() + 5 * DAY });
     const none = await older.searchNatural({ query: 'standup from yesterday' });
     expect(none.ok && none.value.hits).toEqual([]);
   });

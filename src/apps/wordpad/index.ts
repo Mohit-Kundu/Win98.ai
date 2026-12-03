@@ -11,7 +11,7 @@ export function registerWordPad(): void {
     title: 'WordPad',
     icon: 'wordpad',
     component: WordPad,
-    fileExtensions: ['wpd', 'txt', 'md'],
+    fileExtensions: ['wpd', 'docx', 'txt', 'md'],
     singleInstance: false,
   });
 }

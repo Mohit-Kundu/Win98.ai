@@ -6,6 +6,7 @@ export type SearchFilterValues = Omit<SearchFilesInput, 'text' | 'limit'>;
 const TYPES: Array<[string, string]> = [
   ['', 'Any type'],
   ['wpd', 'WordPad document'],
+  ['docx', 'Word document'],
   ['txt', 'Text'],
   ['md', 'Markdown'],
   ['pdf', 'PDF'],

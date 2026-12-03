@@ -21,7 +21,6 @@ Authoritative definitions are in `design.md` ("Components and Interfaces"). This
 | `POST /api/chat` | One Gemini turn with function declarations |
 | `POST /api/generate-image` | Image generation, returns base64 |
 | `POST /api/metadata` | AI title, description, category, tags |
-| `POST /api/search-query` | Natural-language query planning |
 | `POST /api/organize` | Folder organization proposal |
 | `POST /api/text-transform` | generate, rewrite, summarize, proofread, expand |
 
@@ -86,8 +85,8 @@ Only the focused window's provider is read. selection.text is cut to 4000 chars,
 ## Search (`src/actions/search.ts`, `src/actions/searchIndex.ts`)
 ```ts
 searchFiles({ text?, type?, createdAfter?, createdBefore?, modifiedAfter?, modifiedBefore?, limit? }): Promise<Result<SearchHit[]>>
-searchNatural({ query, filters?, limit? }): Promise<Result<{ plan: SearchPlan; hits: SearchHit[] }>>   // plans via /api/search-query, else raw text + chrono-node
+searchNatural({ query, filters?, limit? }): Promise<Result<{ plan: SearchPlan; hits: SearchHit[] }>>   // raw text + chrono-node date phrases, no AI call
 // SearchHit: { id, name, kind, type, path, location, title, description, category, createdAt, modifiedAt, score }
 searchIndex.start() / ready() / search(text, filters) / categories()   // MiniSearch, rebuilt from the VFS on start, updated from VFS events
 ```
-Fields indexed: name, text (txt, md, wpd), extractedText, title, description, category, tags, notes. Stopwords and request words ("document", "file") are dropped from queries. `searchFiles` needs text or a filter (VALIDATION otherwise).
+Fields indexed: name, text (txt, md, wpd, docx), extractedText, title, description, category, tags, notes. Stopwords and request words ("document", "file") are dropped from queries. `searchFiles` needs text or a filter (VALIDATION otherwise).

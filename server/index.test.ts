@@ -7,7 +7,7 @@ import type { GeminiClient } from './geminiClient.js';
 
 const never = () => Promise.reject(new Error('not used'));
 function client(over: Partial<GeminiClient> = {}): GeminiClient {
-  return { chat: never, generateImage: never, metadata: never, searchQuery: never, organize: never, textTransform: never, ...over };
+  return { chat: never, generateImage: never, metadata: never, organize: never, textTransform: never, ...over };
 }
 const quiet = () => undefined;
 

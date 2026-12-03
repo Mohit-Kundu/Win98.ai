@@ -267,7 +267,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
       <div className="status-bar">
         <p className="status-bar-field">
           {search
-            ? `${search.hits.length} result(s)${search.plan.source === 'fallback' ? ' (keyword search)' : ''}`
+            ? `${search.hits.length} result(s)`
             : `${items.length} object(s)`}
         </p>
       </div>

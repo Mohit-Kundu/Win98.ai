@@ -10,8 +10,6 @@ import {
   MetadataResponseSchema,
   OrganizeRequestSchema,
   OrganizeResponseSchema,
-  SearchQueryRequestSchema,
-  SearchQueryResponseSchema,
   TextTransformRequestSchema,
   TextTransformResponseSchema,
 } from '../../shared/api-contracts.js';
@@ -116,7 +114,6 @@ export function createApiRouter(opts: ApiOptions): Router {
   post('/chat', ChatRequestSchema, ChatResponseSchema, (c, i, s) => c.chat(i, s));
   post('/generate-image', GenerateImageRequestSchema, GenerateImageResponseSchema, (c, i, s) => c.generateImage(i, s));
   post('/metadata', MetadataRequestSchema, MetadataResponseSchema, (c, i, s) => c.metadata(i, s));
-  post('/search-query', SearchQueryRequestSchema, SearchQueryResponseSchema, (c, i, s) => c.searchQuery(i, s));
   post('/organize', OrganizeRequestSchema, OrganizeResponseSchema, (c, i, s) => c.organize(i, s));
   post('/text-transform', TextTransformRequestSchema, TextTransformResponseSchema, (c, i, s) => c.textTransform(i, s));
 

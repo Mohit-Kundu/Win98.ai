@@ -133,25 +133,6 @@ export const MetadataResponseSchema = z.object({
 });
 export type MetadataResponse = z.infer<typeof MetadataResponseSchema>;
 
-// ---------- POST /api/search-query ----------
-
-const RangeSchema = z.tuple([z.number(), z.number()]);
-
-export const SearchQueryRequestSchema = z.object({
-  query: z.string().trim().min(1).max(1000),
-  now: z.iso.datetime({ offset: true }),
-  categories: z.array(z.string().max(200)).max(200).optional(),
-});
-export type SearchQueryRequest = z.infer<typeof SearchQueryRequestSchema>;
-
-export const SearchQueryResponseSchema = z.object({
-  terms: z.string(),
-  type: FileTypeSchema.optional(),
-  createdRange: RangeSchema.optional(),
-  modifiedRange: RangeSchema.optional(),
-});
-export type SearchQueryResponse = z.infer<typeof SearchQueryResponseSchema>;
-
 // ---------- POST /api/organize ----------
 
 export const OrganizeFileSchema = z.object({

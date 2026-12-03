@@ -13,8 +13,9 @@ import {
   WPD_MIME,
   type TipTapJSON,
 } from './wordpad/format';
+import { DOCX_EXT, DOCX_MIME, docxToTiptap, tiptapToDocx } from './wordpad/docx';
 
-export type WordpadFormat = 'wpd' | 'txt' | 'md';
+export type WordpadFormat = 'wpd' | 'txt' | 'md' | 'docx';
 
 export interface LoadedWordpadFile {
   node: NodeRecord;
@@ -35,7 +36,7 @@ export interface SaveWordpadInput {
 export interface WordpadFiles {
   /** Raw bytes of a file, for rendering images in the editor. */
   readBytes(fileId: string): Promise<Result<{ node: NodeRecord; bytes: ArrayBuffer }>>;
-  /** Open a `.wpd`, `.txt`, or `.md` file as a sanitized WordPad document. */
+  /** Open a `.wpd`, `.docx`, `.txt`, or `.md` file as a sanitized WordPad document. */
   load(i: { fileId?: string; path?: string }): Promise<Result<LoadedWordpadFile>>;
   save(i: SaveWordpadInput): Promise<Result<{ fileId: string; path: string; format: WordpadFormat }>>;
   /** Notify when the stored file is updated, renamed, or deleted by any writer. */
@@ -80,7 +81,7 @@ export function markdownToHtml(md: string): string {
   return out.join('');
 }
 
-const formatOf = (ext: string | undefined): WordpadFormat | null => (ext === 'wpd' || ext === 'txt' || ext === 'md' ? ext : null);
+const formatOf = (ext: string | undefined): WordpadFormat | null => (ext === 'wpd' || ext === 'txt' || ext === 'md' || ext === DOCX_EXT ? ext : null);
 
 export interface WordpadFilesDeps {
   vfs: VfsService;
@@ -89,6 +90,10 @@ export interface WordpadFilesDeps {
 
 export function createWordpadFiles({ vfs, core }: WordpadFilesDeps): WordpadFiles {
   const toBuffer = (s: string): ArrayBuffer => new TextEncoder().encode(s).buffer as ArrayBuffer;
+  const readImage = async (id: string) => {
+    const r = await vfs.read(id);
+    return r.ok ? { bytes: r.value.bytes, mime: r.value.node.mime } : null;
+  };
 
   return {
     readBytes: async (fileId) => {
@@ -121,6 +126,10 @@ export function createWordpadFiles({ vfs, core }: WordpadFilesDeps): WordpadFile
         let doc: TipTapJSON;
         if (format === 'wpd') {
           const parsed = parseWpd(read.value.bytes);
+          if (!parsed.ok) return parsed;
+          doc = parsed.value;
+        } else if (format === 'docx') {
+          const parsed = await docxToTiptap(read.value.bytes);
           if (!parsed.ok) return parsed;
           doc = parsed.value;
         } else {
@@ -156,13 +165,14 @@ export function createWordpadFiles({ vfs, core }: WordpadFilesDeps): WordpadFile
           return err('VALIDATION', 'Provide a file id or a path to save to.');
         }
         const format = formatOf(ext);
-        if (!format) return err('UNSUPPORTED_TYPE', `WordPad saves .wpd, .txt, and .md files, not .${ext}.`);
-        const text = format === 'wpd' ? '' : tiptapToPlainText(i.doc);
+        if (!format) return err('UNSUPPORTED_TYPE', `WordPad saves .wpd, .docx, .txt, and .md files, not .${ext}.`);
+        const text = format === 'wpd' || format === 'docx' ? '' : tiptapToPlainText(i.doc);
+        const bytes = format === 'wpd' ? serializeWpd(i.doc) : format === 'docx' ? await tiptapToDocx(i.doc, readImage) : toBuffer(text);
         const saved = await core.saveFile({
           fileId: i.fileId,
           path: i.fileId === undefined ? path : undefined,
-          bytes: format === 'wpd' ? serializeWpd(i.doc) : toBuffer(text),
-          mime: format === 'wpd' ? WPD_MIME : format === 'md' ? 'text/markdown' : 'text/plain',
+          bytes,
+          mime: format === 'wpd' ? WPD_MIME : format === 'docx' ? DOCX_MIME : format === 'md' ? 'text/markdown' : 'text/plain',
           overwrite: i.fileId !== undefined ? true : i.overwrite,
         });
         return saved.ok ? ok({ ...saved.value, format }) : saved;

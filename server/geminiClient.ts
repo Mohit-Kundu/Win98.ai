@@ -7,8 +7,6 @@ import type {
   MetadataResponse,
   OrganizeRequest,
   OrganizeResponse,
-  SearchQueryRequest,
-  SearchQueryResponse,
   TextTransformRequest,
   TextTransformResponse,
 } from '../shared/api-contracts.js';
@@ -33,7 +31,6 @@ export interface GeminiClient {
   chat(req: ChatRequest, signal: AbortSignal): Promise<ChatResponse>;
   generateImage(req: GenerateImageRequest, signal: AbortSignal): Promise<GenerateImageResponse>;
   metadata(req: MetadataRequest, signal: AbortSignal): Promise<MetadataResponse>;
-  searchQuery(req: SearchQueryRequest, signal: AbortSignal): Promise<SearchQueryResponse>;
   organize(req: OrganizeRequest, signal: AbortSignal): Promise<OrganizeResponse>;
   textTransform(req: TextTransformRequest, signal: AbortSignal): Promise<TextTransformResponse>;
 }

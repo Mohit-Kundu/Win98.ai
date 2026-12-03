@@ -9,6 +9,7 @@ const EXT_TO_APP: Record<string, FileAppId> = {
   jpg: 'paint',
   jpeg: 'paint',
   wpd: 'wordpad',
+  docx: 'wordpad',
   txt: 'wordpad',
   md: 'wordpad',
   pdf: 'pdfPreview',

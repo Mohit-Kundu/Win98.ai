@@ -3,6 +3,7 @@ import { ROOT_ID, type NodeRecord } from '../vfs/db';
 import type { VfsEvent } from '../vfs/events';
 import { vfs as sharedVfs, type VfsService } from '../vfs/service';
 import { extensionOf } from './associations';
+import { docxToText } from './wordpad/docx';
 import { parseWpd, tiptapToPlainText } from './wordpad/format';
 
 /** Indexed body text is capped so a huge file cannot dominate memory. */
@@ -141,7 +142,7 @@ export function createSearchIndex(deps: { vfs?: VfsService } = {}): SearchIndex 
 
   const readBody = async (node: NodeRecord): Promise<string> => {
     const ext = extensionOf(node.name);
-    if (node.kind !== 'file' || (ext !== 'txt' && ext !== 'md' && ext !== 'wpd')) return '';
+    if (node.kind !== 'file' || (ext !== 'txt' && ext !== 'md' && ext !== 'wpd' && ext !== 'docx')) return '';
     const r = await vfs.read(node.id);
     if (!r.ok) return '';
     try {
@@ -149,6 +150,7 @@ export function createSearchIndex(deps: { vfs?: VfsService } = {}): SearchIndex 
         const doc = parseWpd(r.value.bytes);
         return doc.ok ? tiptapToPlainText(doc.value).slice(0, MAX_INDEXED_TEXT) : '';
       }
+      if (ext === 'docx') return (await docxToText(r.value.bytes)).slice(0, MAX_INDEXED_TEXT);
       return new TextDecoder().decode(r.value.bytes).slice(0, MAX_INDEXED_TEXT);
     } catch {
       return '';

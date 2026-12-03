@@ -61,6 +61,7 @@ All planned libraries are installed (TipTap, Fabric.js, @xterm/xterm, pdfjs-dist
 |---|---|---|
 | @tiptap/core, @tiptap/pm, @tiptap/starter-kit (includes Underline), @tiptap/extension-image, @tiptap/extension-underline, @tiptap/html | 3.34.0 | WordPad schema, `.wpd` JSON, HTML to JSON, headless doc edits in `src/actions` |
 | @tiptap/react | 3.34.0 | WordPad editor component and image NodeView (`src/apps/wordpad`) |
+| mammoth, docx | see `package.json` | WordPad `.docx` open (mammoth) and save (docx), loaded on first use |
 | dompurify | 3.4.18 | `sanitizeHtml` allow-list (design: WordPad document representation) |
 
 ## Installed in task 5.10
@@ -80,4 +81,4 @@ clippyjs 0.1.0 (task 11.1): installed with an exact pin, works under React 19/Vi
 | Package | Version | Use |
 |---|---|---|
 | minisearch | 7.2.0 | Search_Index (`src/actions/searchIndex.ts`): prefix and fuzzy (0.2) matching, OR combination, field boosts. Rebuilt from the VFS on start and never persisted. |
-| chrono-node | 2.10.3 | Date phrases ("yesterday", "last week", "since last friday") in the no-AI query fallback (`planWithoutAi` in `src/actions/search.ts`). |
+| chrono-node | 2.10.3 | Date phrases ("yesterday", "last week", "since last friday") in the Explorer search query planner (`planQuery` in `src/actions/search.ts`). |

@@ -98,7 +98,7 @@ npm start
 
 ## Functionality at a glance
 
-- **File Explorer:** folder tree with file and folder icons, create, rename, move, delete (to the Recycle Bin), properties, upload, AI natural-language search, AI auto-organize.
+- **File Explorer:** folder tree with file and folder icons, create, rename, move, delete (to the Recycle Bin), properties, upload, search (keywords, type and date filters), AI auto-organize.
 - **Recycle Bin:** deleted files and folders land here from Explorer, CMD and Clippy. Restore, delete permanently, or empty it. Applications cannot be deleted ("System Applications cannot be deleted"); they appear as read-only shortcuts in `C:\Program Files`.
 - **Paint:** pencil, brush, eraser, line, rectangle, ellipse, fill (flood fill), palette, undo/redo, PNG save, AI image generation.
 - **WordPad:** rich text (bold, italic, underline, bullet and numbered lists, font and size), images, undo/redo, inch ruler with margin markers, AI write and rewrite.

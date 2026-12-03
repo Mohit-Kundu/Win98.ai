@@ -8,8 +8,6 @@ import {
   MetadataResponseSchema,
   OrganizeRequestSchema,
   OrganizeResponseSchema,
-  SearchQueryRequestSchema,
-  SearchQueryResponseSchema,
   TextTransformRequestSchema,
 } from '../../shared/api-contracts';
 
@@ -71,14 +69,6 @@ describe('api-contracts', () => {
     expect(MetadataRequestSchema.safeParse({ name: 'a', mime: 'm', kind: 'video' }).success).toBe(false);
     expect(MetadataResponseSchema.safeParse({ title: 't', description: 'd', category: 'c', tags: ['a'] }).success).toBe(true);
     expect(MetadataResponseSchema.safeParse({ title: 't', description: 'd', category: 'c' }).success).toBe(false);
-  });
-
-  it('search-query request and response', () => {
-    expect(SearchQueryRequestSchema.safeParse({ query: 'ml docs', now: '2025-01-01T00:00:00.000Z' }).success).toBe(true);
-    expect(SearchQueryRequestSchema.safeParse({ query: 'ml', now: 'yesterday' }).success).toBe(false);
-    expect(SearchQueryResponseSchema.safeParse({ terms: 'ml', type: 'pdf', createdRange: [1, 2] }).success).toBe(true);
-    expect(SearchQueryResponseSchema.safeParse({ terms: 'ml', type: 'exe' }).success).toBe(false);
-    expect(SearchQueryResponseSchema.safeParse({ terms: 'ml', createdRange: [1] }).success).toBe(false);
   });
 
   it('organize request and response', () => {

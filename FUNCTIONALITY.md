@@ -10,7 +10,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Applications cannot be deleted. Pressing Delete on a desktop icon, or choosing Delete from its menu, shows "System Applications cannot be deleted". Dragging an icon onto the Recycle Bin shows the same message and the icon returns to its place.
 - A Recycle Bin icon on the desktop shows whether the bin is empty or full.
 - Desktop, Start menu and Explorer icons (folder, Paint, document, WordPad, application, assistant, drive, Recycle Bin) are Windows 98 PNGs, mapped in `src/desktop/icons.tsx`. The Explorer toolbar icons are inline SVG: a closed folder with a plus (New Folder), a green upward arrow (Upload), a blue sparkle (Organize with AI) and a funnel (Filter). The Command Prompt icon is inline SVG.
-- Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
+- Opening a file launches the matching app by extension: `png`, `jpg`, `jpeg` open Paint; `wpd`, `docx`, `txt`, `md` open WordPad; `pdf` opens PDF preview.
 
 ### Virtual file system
 - One shared drive (`C:\`) stored in the browser with IndexedDB (Dexie).
@@ -33,7 +33,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - Shows `C:\Program Files` as read-only. Deleting an application shortcut there shows "System Applications cannot be deleted".
 - Upload files from the host machine, with an overwrite prompt.
 - AI metadata for files (title, description, category), with "Retry analysis".
-- Natural-language search (for example by topic, type or date) over file names and AI metadata, including PDF text.
+- Search (keywords, file type and date phrases such as "yesterday" or "last week") over file names and AI metadata, including PDF text. It runs locally and makes no AI call.
 - "Organize with AI": proposes moves from names and metadata only (never file content). You can uncheck or edit rows before applying.
 
 ### Paint
@@ -45,11 +45,11 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 - AI image generation into the canvas or a new file. While it runs, the window shows the wait cursor and the Generate... button (with a wand icon) appears pressed and reads "Generating...".
 
 ### WordPad
-- Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` only).
+- Rich text: bold, italic, underline, bullet and numbered lists, a paragraph style dropdown (Normal text, Heading 1 to 3), font and font size dropdowns (saved in `.wpd` and `.docx`).
 - Insert images from the file system.
 - Undo and redo.
 - Inch ruler bar above the page with draggable left and right margin markers (margins are not saved with the document).
-- New, Open, Save, Save As (`.wpd` format).
+- New, Open, Save, Save As (`.wpd`, `.docx`, `.txt` or `.md`; a name with no extension becomes `.wpd`). Opening a `.docx` keeps headings, bold, italic, underline and lists. Images, tables and page layout are not imported. Saving as `.docx` embeds PNG, JPEG, GIF and BMP images.
 - Reads and writes `.txt` and `.md` as plain text.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
 - AI assistant: write from a prompt and rewrite a selection. You accept or reject each AI edit. While a request runs, the window shows the wait cursor and the AI button appears pressed and reads "Generating...".
@@ -83,7 +83,7 @@ What Win98.ai includes and what it does not. Status is based on `docs/PROGRESS.m
 
 ### AI proxy server
 - Express server that holds the Gemini API key and forwards requests. The key never reaches the browser.
-- Endpoints: `/api/health`, `/chat`, `/generate-image`, `/metadata`, `/search-query`, `/organize`, `/text-transform`.
+- Endpoints: `/api/health`, `/chat`, `/generate-image`, `/metadata`, `/organize`, `/text-transform`.
 - Request validation, 10 MB body limit, 30 second timeout, structured errors.
 - Selectable AI provider: OpenRouter (default) or Gemini, chosen with `AI_PROVIDER`.
 - Mock_Gemini mode (`MOCK_GEMINI=1`) for offline demos and tests. Disabled in `npm start`.

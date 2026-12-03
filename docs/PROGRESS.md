@@ -71,7 +71,7 @@ Status labels: Not started, In progress, Implemented, Tested, Blocked.
 | 9.3 | Property test: AI edit accept and reject (optional) | Not started |
 | 9.4 | MetadataService and PDF text extraction | Tested |
 | 9.5 | Property test: metadata regeneration skip (optional) | Not started |
-| 9.6 | Search_Index and natural-language search | Tested |
+| 9.6 | Search_Index and search | Tested |
 | 9.7 | Property test: search index consistency (optional) | Not started |
 | 9.8 | Auto-organize in Explorer | Tested |
 | 9.9 | Property test: organize confirm and decline (optional) | Not started |

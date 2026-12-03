@@ -56,7 +56,7 @@ describe('aiClient', () => {
     });
     vi.stubGlobal('fetch', f);
     ac.abort();
-    const r = await aiClient.searchQuery({ query: 'q', now: new Date().toISOString() }, { signal: ac.signal });
+    const r = await aiClient.metadata({ name: 'a.txt', mime: 'text/plain', kind: 'text', text: 'x' }, { signal: ac.signal });
     expect(!r.ok && r.error.details).toEqual({ aborted: true });
   });
 

@@ -36,7 +36,7 @@ export { createMetadataService, metadataService, type MetadataService, type Meta
 export { createSearchIndex, searchIndex, type SearchIndex, type SearchFilters } from './searchIndex';
 export {
   createSearchService,
-  planWithoutAi,
+  planQuery,
   type NaturalSearchInput,
   type SearchActions,
   type SearchFilesInput,
