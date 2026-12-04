@@ -62,7 +62,7 @@ export function basicAuth(username: string, password: string): RequestHandler {
       const i = decoded.indexOf(':');
       if (i >= 0 && safeEqual(decoded.slice(0, i), username) && safeEqual(decoded.slice(i + 1), password)) return next();
     }
-    res.set('WWW-Authenticate', 'Basic realm="WinDos98", charset="UTF-8"').status(401).type('text/plain').send('Authentication required.');
+    res.set('WWW-Authenticate', 'Basic realm="WinDOS98.ai", charset="UTF-8"').status(401).type('text/plain').send('Authentication required.');
   };
 }
 

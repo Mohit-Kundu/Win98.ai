@@ -121,7 +121,7 @@ export function Cmd({ windowId }: AppProps) {
       }
     });
 
-    term.write('WinDos98 [Version 1.0]\r\nType HELP for a list of commands.\r\n\r\n');
+    term.write('WinDOS98.ai [Version 1.0]\r\nType HELP for a list of commands.\r\n\r\n');
     showPrompt();
     term.focus();
 

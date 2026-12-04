@@ -1,4 +1,4 @@
-# WinDos98
+# WinDOS98.ai
 
 A Windows 98 desktop that runs in your browser, with an AI assistant (Clippy) that can use the apps for you. You get a file explorer, a paint program, a word processor and a command prompt, all working on the same virtual drive. Ask Clippy to write a document, draw a picture, find a file or tidy up a folder, and it does the work in front of you.
 

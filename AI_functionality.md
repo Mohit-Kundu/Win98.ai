@@ -1,6 +1,6 @@
 # AI Functionality
 
-Everything in WinDos98 that uses AI, from the browser features down to the model providers. The file was written from the source code. File paths are given so each claim can be checked.
+Everything in WinDOS98.ai that uses AI, from the browser features down to the model providers. The file was written from the source code. File paths are given so each claim can be checked.
 
 ## Overview
 
