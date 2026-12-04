@@ -264,6 +264,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   /** Organize the selected files, the files in the selected folder, or the files in the current folder. */
   const startOrganize = async () => {
     if (folderId === null || organizing) return;
+    setModal(null);
     setOrganizing(true);
     const selectedFiles = selectedNodes.filter((n) => n.kind === 'file');
     const r = await proposeOrganization(
