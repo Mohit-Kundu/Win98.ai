@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { canvasDataUrl, countNonBackgroundPixels, drawLine, expectCanvasDrawn, expectPixel, freshDesktop } from './helpers';
 
-// Requirement 15.8: Paint AI generation, edit, save, reopen through Explorer (Mock_Gemini returns a stub PNG).
+// Requirement 15.8: Paint AI generation, edit, save, reopen through Explorer (the mock AI returns a stub PNG).
 test.describe('Paint AI generation', () => {
   test('generate, edit, save, and reopen from Explorer', async ({ page }) => {
     await freshDesktop(page);

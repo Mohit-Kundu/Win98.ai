@@ -31,7 +31,7 @@ Open http://localhost:5173.
 
 Without an API key the desktop works, but Clippy and other AI features reply "AI is not available".
 
-The server uses OpenRouter by default and reads `OPENROUTER_API_KEY` from the environment. To use Gemini instead, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY`. `npm run server` and `npm start` load `.env` from the project root (Node 20.6 or later), so you can put the variables there. Variables set in the terminal also work and take precedence over `.env`.
+The server uses OpenRouter by default and reads `OPENROUTER_API_KEY` from the environment. `npm run server` and `npm start` load `.env` from the project root (Node 20.6 or later), so you can put the variables there. Variables set in the terminal also work and take precedence over `.env`.
 
 PowerShell:
 
@@ -51,15 +51,11 @@ To try the AI offline with scripted replies, set `MOCK_GEMINI=1` the same way.
 ## Environment variables
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AI_PROVIDER` | `openrouter` | Which provider the server uses: `openrouter` or `gemini`. |
 | `OPENROUTER_API_KEY` | none | OpenRouter key, used when `AI_PROVIDER=openrouter`. |
 | `OPENROUTER_TEXT_MODEL` | `deepseek/deepseek-v4-flash` | OpenRouter model for chat, search, metadata and text tasks. |
 | `OPENROUTER_IMAGE_MODEL` | `black-forest-labs/flux.2-klein-4b` | OpenRouter model for image generation. |
-| `OPENROUTER_IMAGE_API` | `images` | `images` calls OpenRouter's image endpoint (FLUX and other image-only models). `chat` uses chat completions (Gemini image models). |
-| `GEMINI_API_KEY` | none | Gemini key, used when `AI_PROVIDER=gemini`. Stays on the server and is never sent to the browser. |
-| `GEMINI_TEXT_MODEL` | `gemini-3.8-flash` | Gemini model for chat, search, metadata and text tasks. |
-| `GEMINI_IMAGE_MODEL` | `gemini-nano-banana-2.1` | Gemini model for image generation. |
-| `MOCK_GEMINI` | unset | Set to `1` to use scripted Mock_Gemini (development and tests). Ignored by `npm start`. |
+| `OPENROUTER_IMAGE_API` | `images` | `images` calls OpenRouter's image endpoint (FLUX and other image-only models). `chat` uses chat completions with image output. |
+| `MOCK_GEMINI` | unset | Set to `1` to use the scripted mock AI (development and tests). Ignored by `npm start`. |
 | `PORT` | `8787` | Proxy server port. |
 | `LOG_LEVEL` | `info` | Terminal log level: `debug`, `info`, `warn`, `error` or `silent`. |
 

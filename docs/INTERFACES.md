@@ -18,7 +18,7 @@ Authoritative definitions are in `design.md` ("Components and Interfaces"). This
 | Endpoint | Purpose |
 |---|---|
 | `GET /api/health` | `{ ok, ai }` |
-| `POST /api/chat` | One Gemini turn with function declarations |
+| `POST /api/chat` | One AI turn with function declarations |
 | `POST /api/generate-image` | Image generation, returns base64 |
 | `POST /api/metadata` | AI title, description, category, tags |
 | `POST /api/organize` | Folder organization proposal |

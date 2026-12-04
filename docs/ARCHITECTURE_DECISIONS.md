@@ -8,7 +8,7 @@ A single Dexie VFS is the source of truth for every app. Apps call `src/actions`
 
 ## ADR-2: One AI path with real tool calling
 
-Clippy and CMD natural-language mode share one Orchestrator. The server forwards function declarations to Gemini and never executes tools. The client validates arguments with Zod, asks for confirmation on destructive calls, runs handlers against IndexedDB, and returns `functionResponse` parts. Model turn parts are replayed verbatim to preserve thought signatures. Tool calls are capped at 10 per run.
+Clippy and CMD natural-language mode share one Orchestrator. The server forwards function declarations to the AI and never executes tools. The client validates arguments with Zod, asks for confirmation on destructive calls, runs handlers against IndexedDB, and returns `functionResponse` parts. Model turn parts are replayed verbatim to preserve thought signatures. Tool calls are capped at 10 per run.
 
 ## ADR-3: Window manager library choice (OS-GUI.js vs 98.css + react-rnd)
 
@@ -29,9 +29,9 @@ Status (task 11.1): `clippyjs@0.1.0` works under React 19/Vite, so the fallback 
 
 License note: the package code is MIT. The Clippy sprites and animations are derived from Microsoft Agent assets, which are not covered by the MIT license of the package. They are used here for a non-commercial demo. Confirm the terms before any redistribution or commercial use.
 
-## ADR-5: Gemini models and access
+## ADR-5: AI models and access
 
-`@google/genai` on the server only. Models are env-configured: `GEMINI_TEXT_MODEL` (default `gemini-3.8-flash`) and `GEMINI_IMAGE_MODEL` (default `gemini-nano-banana-2.1`). Tool schemas go through `parametersJsonSchema` after `sanitizeForGemini` strips keywords Gemini rejects. Image output may be JPEG, so the client re-encodes to PNG.
+OpenRouter is called from the server only. Models are env-configured: `OPENROUTER_TEXT_MODEL` (default `deepseek/deepseek-v4-flash`) and `OPENROUTER_IMAGE_MODEL` (default `black-forest-labs/flux.2-klein-4b`). Tool schemas go through `sanitizeForGemini`, which strips keywords the model API rejects. Image output may be JPEG, so the client re-encodes to PNG.
 
 ## ADR-6: Document and drawing storage formats
 
@@ -47,9 +47,9 @@ Evaluated (task 5.13). In Chromium (Playwright chromium-1187, headless), a blob-
 
 ## ADR-10: Playwright harness
 `playwright.config.ts` starts Vite and Express (`MOCK_GEMINI=1`) as web servers and runs one worker so tests do not share the IndexedDB origin. Each test resets IndexedDB first. Specs live in `e2e/` and assert persisted bytes and VFS state, not only visible text. `npm test` runs `check-docs` and `check-scope` before Vitest. `npm run record-results` runs Vitest then Playwright and, only when both are green, writes `TEST_RESULTS.md` and promotes covered `PROGRESS.md` items to Tested.
-## ADR-9: Mock_Gemini
+## ADR-9: Mock AI
 
-`server/mockGemini.ts`, enabled only with `MOCK_GEMINI=1`, replaces only the Gemini call layer. Routes, validation, limits, and error mapping are the real code. It is excluded from the production start script.
+`server/mockGemini.ts`, enabled only with `MOCK_GEMINI=1`, replaces only the AI call layer. Routes, validation, limits, and error mapping are the real code. It is excluded from the production start script.
 
 ## Risk register
 

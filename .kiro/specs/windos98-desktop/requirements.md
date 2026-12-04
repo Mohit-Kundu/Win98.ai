@@ -2,11 +2,11 @@
 
 ## Introduction
 
-WinDos98_Desktop is a browser-based desktop environment inspired by Windows 98, with integrated AI features. It provides a window-managed desktop and six MVP applications (Desktop, File Explorer, Paint, WordPad, CMD, Clippy) that share one persistent virtual filesystem, one typed action layer, and one AI tool registry. AI behavior uses real Gemini native function calling through a server-side proxy; tools execute client-side against IndexedDB. The scope covers milestones 1-7 and eight end-to-end acceptance tests.
+WinDos98_Desktop is a browser-based desktop environment inspired by Windows 98, with integrated AI features. It provides a window-managed desktop and six MVP applications (Desktop, File Explorer, Paint, WordPad, CMD, Clippy) that share one persistent virtual filesystem, one typed action layer, and one AI tool registry. AI behavior uses real OpenRouter native function calling through a server-side proxy; tools execute client-side against IndexedDB. The scope covers milestones 1-7 and eight end-to-end acceptance tests.
 
-Technology constraints: React, TypeScript, Vite, 98.css (with react-rnd, or OS-GUI.js if evaluation favors it), Zustand, Dexie, TipTap, Fabric.js or Konva, @xterm/xterm, @google/genai, Zod, PDF.js, MiniSearch, chrono-node, DOMPurify, clippyjs assets, Vitest, Playwright. Library reuse is preferred over custom code.
+Technology constraints: React, TypeScript, Vite, 98.css (with react-rnd, or OS-GUI.js if evaluation favors it), Zustand, Dexie, TipTap, Fabric.js or Konva, @xterm/xterm, Zod, PDF.js, MiniSearch, chrono-node, DOMPurify, clippyjs assets, Vitest, Playwright. Library reuse is preferred over custom code.
 
-Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout, 10 MB proxy request body limit, at least 50 Paint undo steps, minimum window size 200x120 px.
+Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s OpenRouter timeout, 10 MB proxy request body limit, at least 50 Paint undo steps, minimum window size 200x120 px.
 
 ## Glossary
 
@@ -18,8 +18,8 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 - **Action_Layer**: The shared typed set of actions (openApplication, openFile, createDocument, updateDocument, insertImageIntoDocument, createDrawing, updateDrawing, saveFile, searchFiles, organizeFiles, executeCommand) used by UI, Clippy, and CMD.
 - **Tool_Registry**: The shared registry of AI tools, each with name, description, Zod input schema, validator, handler, and structured result.
 - **Orchestrator**: The single client-side loop shared by Clippy and CMD natural-language mode that calls the model, executes tools, and returns results.
-- **AI_Proxy**: The Node/Express server exposing /api endpoints that call Gemini; it holds GEMINI_API_KEY.
-- **Gemini**: The Google Gemini model service accessed only through the AI_Proxy.
+- **AI_Proxy**: The Node/Express server exposing /api endpoints that call OpenRouter; it holds OPENROUTER_API_KEY.
+- **OpenRouter**: The OpenRouter model service accessed only through the AI_Proxy.
 - **File_Explorer**: The application for browsing and managing VFS_Nodes.
 - **Paint**: The bitmap drawing application.
 - **WordPad**: The rich-text document application.
@@ -29,7 +29,7 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 - **AI_Metadata**: Title, description, category, and tags generated for a VFS_Node.
 - **Search_Index**: The MiniSearch index over filenames, content, extracted PDF text, AI_Metadata, user notes, and timestamps.
 - **Destructive_Operation**: Deleting a VFS_Node or overwriting existing content.
-- **Mock_Gemini**: A deterministic test implementation of the AI_Proxy /api endpoints returning scripted tool calls and a stub image.
+- **Mock_AI**: A deterministic test implementation of the AI_Proxy /api endpoints returning scripted tool calls and a stub image.
 - **Report_Demo**: The cross-app scenario "Report on AI" described in Requirement 15.
 
 ## Requirements
@@ -114,8 +114,8 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 
 1. THE Search_Index SHALL cover filenames, text content, PDF text extracted by PDF.js, AI_Metadata, user notes, and created and modified timestamps.
 2. WHEN the user enters a search query, THE File_Explorer SHALL display matching results with filename, location, description, type, and an open action.
-3. WHERE Gemini is available, THE File_Explorer SHALL convert the natural-language query into structured parameters including text terms, type filter, created range, and modified range.
-4. IF Gemini is unavailable, THEN THE File_Explorer SHALL search using the raw query text.
+3. WHERE OpenRouter is available, THE File_Explorer SHALL convert the natural-language query into structured parameters including text terms, type filter, created range, and modified range.
+4. IF OpenRouter is unavailable, THEN THE File_Explorer SHALL search using the raw query text.
 5. WHEN the user applies a type, created, or modified filter, THE File_Explorer SHALL restrict results to matching files.
 6. WHEN a VFS_Node changes, THE Search_Index SHALL update the corresponding entry.
 7. WHEN the user activates a result open action, THE File_Explorer SHALL open the file with its associated application.
@@ -147,7 +147,7 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 4. WHEN the user inserts an image from the VFS, THE WordPad SHALL reference the image by its stable VFS_Node ID.
 5. WHEN the page is refreshed and a document is reopened, THE WordPad SHALL display the same formatting and inserted images.
 6. THE WordPad SHALL sanitize any HTML content with DOMPurify before rendering.
-7. WHEN the user chooses Generate, Rewrite, Summarize, Proofread, or Expand on a selection or the whole document, THE WordPad SHALL request the result from Gemini and display a preview.
+7. WHEN the user chooses Generate, Rewrite, Summarize, Proofread, or Expand on a selection or the whole document, THE WordPad SHALL request the result from OpenRouter and display a preview.
 8. WHEN the user accepts a preview, THE WordPad SHALL replace only the originally selected range, or the whole document when no selection was made.
 9. WHEN the user rejects a preview, THE WordPad SHALL keep the original document content unchanged.
 10. IF an AI request fails, THEN THE WordPad SHALL display an error and keep the document unchanged.
@@ -187,19 +187,19 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 #### Acceptance Criteria
 
 1. THE Tool_Registry SHALL define each tool with a name, description, Zod input schema, handler, and structured success-or-error result.
-2. WHEN Gemini returns a tool call, THE Orchestrator SHALL validate the arguments against the Zod schema before executing the handler.
-3. IF Gemini returns a tool name not in the Tool_Registry, THEN THE Orchestrator SHALL return a structured error to Gemini and execute no handler.
-4. IF tool arguments fail validation, THEN THE Orchestrator SHALL return a structured validation error to Gemini and execute no handler.
-5. THE Tool_Registry SHALL expose tools to Gemini through native function calling.
-6. THE Orchestrator SHALL execute tool handlers client-side and return each result to Gemini.
+2. WHEN OpenRouter returns a tool call, THE Orchestrator SHALL validate the arguments against the Zod schema before executing the handler.
+3. IF OpenRouter returns a tool name not in the Tool_Registry, THEN THE Orchestrator SHALL return a structured error to OpenRouter and execute no handler.
+4. IF tool arguments fail validation, THEN THE Orchestrator SHALL return a structured validation error to OpenRouter and execute no handler.
+5. THE Tool_Registry SHALL expose tools to OpenRouter through native function calling.
+6. THE Orchestrator SHALL execute tool handlers client-side and return each result to OpenRouter.
 7. THE Orchestrator SHALL support dependent tool calls where a later call uses the result of an earlier call.
 8. IF a single request reaches 10 tool calls, THEN THE Orchestrator SHALL stop and report the limit and the actual completed work.
 9. WHEN a tool performs a Destructive_Operation, THE Orchestrator SHALL request user confirmation before executing the handler.
-10. IF the user declines confirmation, THEN THE Orchestrator SHALL skip the handler and return a structured declined result to Gemini.
-11. THE AI_Proxy SHALL call Gemini using @google/genai with the key read from the GEMINI_API_KEY environment variable.
-12. THE AI_Proxy SHALL keep GEMINI_API_KEY out of all responses and browser-delivered code.
+10. IF the user declines confirmation, THEN THE Orchestrator SHALL skip the handler and return a structured declined result to OpenRouter.
+11. THE AI_Proxy SHALL call OpenRouter over HTTP with the key read from the OPENROUTER_API_KEY environment variable.
+12. THE AI_Proxy SHALL keep OPENROUTER_API_KEY out of all responses and browser-delivered code.
 13. THE AI_Proxy SHALL reject request bodies larger than 10 MB and malformed requests with an error response.
-14. IF a Gemini call exceeds 30 s, THEN THE AI_Proxy SHALL return a timeout error.
+14. IF a OpenRouter call exceeds 30 s, THEN THE AI_Proxy SHALL return a timeout error.
 15. WHILE running in development, THE Vite dev server SHALL proxy /api requests to the AI_Proxy.
 16. WHEN the Orchestrator finishes, THE Orchestrator SHALL report only results of tools that completed successfully as successes.
 17. IF a tool fails partway through a multi-step request, THEN THE Orchestrator SHALL report the completed steps and the failed step.
@@ -233,7 +233,7 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 4. WHEN a save would overwrite an existing VFS_Node, THE VFS SHALL request user confirmation before overwriting.
 5. IF a save fails, THEN THE application SHALL display a clear error message and preserve the previous content.
 6. THE Orchestrator SHALL NOT report an operation as successful unless the corresponding handler returned success.
-7. THE AI_Proxy SHALL validate the shape of each request body with Zod before calling Gemini.
+7. THE AI_Proxy SHALL validate the shape of each request body with Zod before calling OpenRouter.
 8. THE PDF preview SHALL render inside an iframe with the sandbox attribute.
 
 ### Requirement 13
@@ -267,8 +267,8 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 #### Acceptance Criteria
 
 1. THE project SHALL include Vitest unit and integration tests for the VFS, Action_Layer, Tool_Registry, Orchestrator, AI_Proxy, and CMD parser.
-2. THE project SHALL include eight Playwright end-to-end tests run against Mock_Gemini.
-3. THE Mock_Gemini SHALL return scripted tool calls and a stub image for the /api endpoints.
+2. THE project SHALL include eight Playwright end-to-end tests run against Mock_AI.
+3. THE Mock_AI SHALL return scripted tool calls and a stub image for the /api endpoints.
 4. THE Paint persistence test SHALL draw, save drawing.png, locate the file in File_Explorer, open it by double-click in Paint, edit, save, refresh, and verify the edit persists.
 5. THE WordPad persistence test SHALL create headings, bold text, and bullets, save, reopen through File_Explorer, verify formatting, refresh, and verify formatting again.
 6. THE CMD shared-filesystem test SHALL run mkdir Projects, verify File_Explorer shows Projects, rename Projects in File_Explorer, and verify dir in CMD shows the new name.
@@ -277,7 +277,7 @@ Fixed limits: 10 tool calls per request, 20 MB upload limit, 30 s Gemini timeout
 9. THE WordPad AI editing test SHALL select a paragraph, rewrite, verify the preview, reject and verify the document is unchanged, then repeat with accept and verify only the selection changed.
 10. THE Clippy folder test SHALL submit "Create a folder called AI Research in My Documents" and verify the folder exists, appears in File_Explorer, and is reachable with cd in CMD.
 11. THE Report_Demo test SHALL verify that the document exists, contains all five required sections, contains the inserted image in the data centers section, is saved in the VFS, opens in WordPad, reports the saved location, and persists after refresh.
-12. WHERE GEMINI_API_KEY is configured, THE project SHALL run at least one integration test against the real Gemini provider.
+12. WHERE OPENROUTER_API_KEY is configured, THE project SHALL run at least one integration test against the real OpenRouter provider.
 13. WHEN all Vitest and Playwright tests pass, THE project SHALL mark the corresponding checklist items as Tested.
 
 ### Requirement 16

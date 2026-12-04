@@ -24,7 +24,7 @@ Tools are registered in `src/ai/registry.ts` and defined in `src/ai/tools/`. Eac
 | `organize_files` | organizeFiles | yes (confirmation lists every move) | 9.8 |
 
 Guardrails (`src/ai/guardrails.ts`): `read_document`, `search_files`, `list_folder`, `read_file_metadata` and `run_command` mark a run as tainted. After that, `move_node`, `rename_node` and `run_command` need confirmation, as destructive tools always do. The `path` and `fileId` of a destructive or tainted-sensitive call must come from the user message or an earlier tool result.
-Limits: file lists capped at 50 entries, text at 4 KB, `contentHtml` at 64 KB. Image bytes never return to Gemini.
+Limits: file lists capped at 50 entries, text at 4 KB, `contentHtml` at 64 KB. Image bytes never return to the AI.
 
 Notes:
 - Destructive predicates are synchronous. A create tool with an existing target and no overwrite returns CONFLICT_OVERWRITE; the model retries with overwrite: true, which triggers confirmation.

@@ -9,7 +9,7 @@ import { ChatResponseSchema } from '../shared/api-contracts.js';
 const app = () => createApp({ gemini: createMockGeminiClient(), middleware: [mockRequestMiddleware] });
 const user = (text: string) => ({ role: 'user' as const, parts: [{ text }] });
 
-describe('Mock_Gemini', () => {
+describe('Mock AI', () => {
   it('ships a valid PNG stub and four valid scripts', () => {
     const png = fs.readFileSync(DEFAULT_STUB_PNG);
     expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

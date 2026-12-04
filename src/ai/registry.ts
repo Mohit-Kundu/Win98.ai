@@ -46,7 +46,7 @@ export function isDestructive(tool: AnyToolDef, args: unknown): boolean {
   return typeof d === 'function' ? d(args) : d === true;
 }
 
-// Keywords Gemini's parametersJsonSchema rejects or does not need.
+// Keywords the tool parameter schema rejects or does not need.
 const STRIPPED_KEYS = new Set([
   '$schema',
   '$id',
@@ -62,7 +62,7 @@ const STRIPPED_KEYS = new Set([
 ]);
 const ALLOWED_FORMATS = new Set(['enum', 'date-time']);
 
-/** Deep-copy a JSON schema without keywords Gemini rejects. */
+/** Deep-copy a JSON schema without keywords the AI rejects. */
 export function sanitizeForGemini<T>(schema: T): T {
   if (Array.isArray(schema)) return schema.map((s) => sanitizeForGemini(s)) as T;
   if (schema === null || typeof schema !== 'object') return schema;

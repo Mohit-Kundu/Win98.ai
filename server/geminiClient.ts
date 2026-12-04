@@ -11,7 +11,7 @@ import type {
   TextTransformResponse,
 } from '../shared/api-contracts.js';
 
-/** Error a GeminiClient throws. The route layer maps `code` to an HTTP status. Never carries SDK text. */
+/** Error an AI client throws. The route layer maps `code` to an HTTP status. Never carries SDK text. */
 export class GeminiError extends Error {
   constructor(
     public readonly code: 'AI_TIMEOUT' | 'AI_FAILED' | 'AI_UNAVAILABLE',
@@ -24,7 +24,7 @@ export class GeminiError extends Error {
 
 /**
  * The only seam between the Express routes and a model provider. The real implementation
- * is `createGeminiClient` (server/gemini.ts); Mock_Gemini (task 7.3) implements the same interface.
+ * is `createOpenRouterClient` (server/openrouter.ts); the mock AI implements the same interface.
  * Every method must honor `signal` and may return unvalidated model output: routes re-validate with Zod.
  */
 export interface GeminiClient {

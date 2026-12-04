@@ -54,7 +54,7 @@ if (!files || !tests || !pw) {
 const date = new Date().toISOString().slice(0, 10);
 const rows = [
   `| ${date} | Vitest | \`npm test\` | Pass | ${files[1]} files, ${tests[1]} tests, 0 failures (docs and scope checks included) |`,
-  `| ${date} | Playwright | \`npm run e2e\` | Pass | ${pw[1]} tests, 0 failures, 1 worker, Mock_Gemini |`,
+  `| ${date} | Playwright | \`npm run e2e\` | Pass | ${pw[1]} tests, 0 failures, 1 worker, mock AI |`,
 ];
 
 const resultsLines = readFileSync(resultsPath, 'utf8').split(/\r?\n/);

@@ -18,7 +18,7 @@ import { ToolRegistry, type ToolActions } from '../../src/ai/registry';
 import { registerCoreTools } from '../../src/ai/tools';
 import { runOrchestrator, type OrchestratorDeps } from '../../src/ai/orchestrator';
 
-// Mock_Gemini scripts drive the real Orchestrator, real tools, real actions, and a fake-indexeddb VFS.
+// Mock AI scripts drive the real Orchestrator, real tools, real actions, and a fake-indexeddb VFS.
 const mock = createMockGeminiClient();
 const never = new AbortController().signal;
 
@@ -64,7 +64,7 @@ beforeEach(async () => {
   };
 });
 
-describe('orchestrator with Mock_Gemini scripts', () => {
+describe('orchestrator with mock AI scripts', () => {
   it('create-folder: creates the folder through the real tool', async () => {
     const r = await runOrchestrator(
       { userText: 'Create a folder called AI Research in My Documents', confirm: async () => true },

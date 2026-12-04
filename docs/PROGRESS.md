@@ -48,7 +48,7 @@ Status labels: Not started, In progress, Implemented, Tested, Blocked.
 | M4 | Milestone 4: Proxy, tool registry, orchestrator, context providers | Implemented |
 | 7.1 | Define shared API contracts | Tested |
 | 7.2 | Express AI_Proxy | Tested |
-| 7.3 | Mock_Gemini and fixtures | Tested |
+| 7.3 | Mock AI and fixtures | Tested |
 | 7.4 | Property test: proxy validation and key secrecy (optional) | Not started |
 | 7.5 | Proxy integration tests (optional) | Not started |
 | 7.6 | Typed AI client | Tested |

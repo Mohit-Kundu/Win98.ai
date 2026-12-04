@@ -105,7 +105,7 @@ export const aiClient = {
     request('POST', '/api/text-transform', TextTransformResponseSchema, req, opts),
 };
 
-/** True only when the server is reachable and reports a configured Gemini key. Never throws. */
+/** True only when the server is reachable and reports a configured AI key. Never throws. */
 export async function isAiAvailable(opts?: CallOptions): Promise<boolean> {
   const r = await aiClient.health(opts);
   return r.ok && r.value.ai;

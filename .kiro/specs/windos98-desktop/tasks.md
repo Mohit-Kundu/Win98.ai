@@ -2,16 +2,16 @@
 
 ## Overview
 
-Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @google/genai, Zod) delivered in the seven milestones from Requirement 14.4. Each milestone ends with a checkpoint. Property tests come from the design's Correctness Properties (fast-check in Vitest) and are optional sub-tasks. The eight Playwright E2E tests run against Mock_Gemini in Milestone 7. Layering rules from the design apply throughout: apps use `src/actions`, only `src/actions` imports `src/vfs`, `server/**` never imports `src/**`.
+Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, Zod) delivered in the seven milestones from Requirement 14.4. Each milestone ends with a checkpoint. Property tests come from the design's Correctness Properties (fast-check in Vitest) and are optional sub-tasks. The eight Playwright E2E tests run against Mock_AI in Milestone 7. Layering rules from the design apply throughout: apps use `src/actions`, only `src/actions` imports `src/vfs`, `server/**` never imports `src/**`.
 
 ## Tasks
 
 - [x] 1. Milestone 1: Project scaffold and desktop with window manager
   - [x] 1.1 Scaffold the project and tooling
     - Create single `package.json` with scripts dev, build, test, e2e, lint, and typecheck. Add Vite, React, TypeScript (strict), 98.css, react-rnd, Zustand, Dexie, Zod, Vitest, fast-check, fake-indexeddb, React Testing Library, Playwright, ESLint. Install later-milestone libraries (TipTap, Fabric.js, @xterm/xterm, pdfjs-dist, MiniSearch, chrono-node, DOMPurify, Express, supertest, @google/genai, clippyjs) in the task that first uses them and record each in `docs/DEPENDENCIES.md`
-    - Create `vite.config.ts` with `/api` proxy to `http://localhost:8787`, `vitest.config.ts`, `playwright.config.ts` (webServer config added in 13.2), server `.env.example` listing `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL=gemini-3.8-flash`, `GEMINI_IMAGE_MODEL=gemini-nano-banana-2.1`, and `MOCK_GEMINI`
+    - Create `vite.config.ts` with `/api` proxy to `http://localhost:8787`, `vitest.config.ts`, `playwright.config.ts` (webServer config added in 13.2), server `.env.example` listing `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL=deepseek/deepseek-v4-flash`, `OPENROUTER_IMAGE_MODEL=black-forest-labs/flux.2-klein-4b`, and `MOCK_GEMINI`
     - Create the folder layout from the design, `shared/errors.ts` (AppError, ErrorCode, Result), and ESLint `no-restricted-imports` rules enforcing the layering boundaries
-    - Ensure the GEMINI_API_KEY is never referenced under `src/` or `VITE_*`
+    - Ensure the OPENROUTER_API_KEY is never referenced under `src/` or `VITE_*`
     - _Requirements: 9.2, 10.12, 10.15, 14.4_
 
   - [x] 1.2 Implement the Zustand window store
@@ -179,19 +179,19 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
 - [x] 6. Checkpoint - Milestone 3 complete
   - Ensure all tests pass, ask the user if questions arise. Update `docs/PROGRESS.md`.
 
-- [x] 7. Milestone 4: Express Gemini proxy, tool registry, orchestrator, context providers, confirmations
+- [x] 7. Milestone 4: Express OpenRouter proxy, tool registry, orchestrator, context providers, confirmations
   - [x] 7.1 Define shared API contracts
     - Implement `shared/api-contracts.ts` with Zod request and response schemas for health, chat, generate-image, metadata, search-query, organize, text-transform
     - _Requirements: 10.13, 12.7_
 
   - [x] 7.2 Implement the Express AI_Proxy
     - Implement `server/index.ts` (app factory, `express.json({ limit: '10mb' })`, 413 on oversize), routes for every endpoint, Zod validation returning 400, `AbortSignal.timeout(30000)` mapped to 504 `AI_TIMEOUT`, other errors to 502 `AI_FAILED`, 503 `AI_UNAVAILABLE` when no key
-    - Implement `server/gemini.ts` wrapper over @google/genai (function declarations via `parametersJsonSchema`, automatic function calling disabled, model turn parts returned verbatim, first image part extraction)
-    - Read the key only from `process.env.GEMINI_API_KEY`; never return SDK errors or the key
+    - Implement `server/openrouter.ts` client (chat completions with tool calls, image generation, error mapping)
+    - Read the key only from `process.env.OPENROUTER_API_KEY`; never return SDK errors or the key
     - _Requirements: 10.5, 10.11, 10.12, 10.13, 10.14, 10.15, 12.7_
 
-  - [x] 7.3 Implement Mock_Gemini and fixtures
-    - Implement `server/mockGemini.ts` selected by `MOCK_GEMINI=1` replacing only the Gemini call layer; scripted `/api/chat` with `{{stepN.field}}` placeholders resolved from `functionResponse`, deterministic metadata, search-query, organize, text-transform, and `tests/fixtures/stub.png` for generate-image
+  - [x] 7.3 Implement Mock_AI and fixtures
+    - Implement `server/mockGemini.ts` selected by `MOCK_GEMINI=1` replacing only the OpenRouter call layer; scripted `/api/chat` with `{{stepN.field}}` placeholders resolved from `functionResponse`, deterministic metadata, search-query, organize, text-transform, and `tests/fixtures/stub.png` for generate-image
     - Support the `x-mock-fail: timeout|error|nokey` header
     - Add scripts `tests/fixtures/scripts/` for create-folder, report-on-ai, search-ml, rewrite
     - Ensure the mock is unreachable without `MOCK_GEMINI=1` and is excluded from the production start script
@@ -206,7 +206,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
     - _Requirements: 10.11, 10.13, 10.14, 15.1_
 
   - [x] 7.6 Implement the typed AI client
-    - Implement `src/ai/client.ts` fetch wrappers for every `/api` endpoint using shared contracts, response validation, and health check for Gemini availability
+    - Implement `src/ai/client.ts` fetch wrappers for every `/api` endpoint using shared contracts, response validation, and health check for OpenRouter availability
     - _Requirements: 5.3, 5.4, 10.5_
 
   - [x] 7.7 Implement the Tool_Registry
@@ -220,7 +220,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
   - [x] 7.9 Implement the tool definitions
     - Implement tools in `src/ai/tools/` that call only the Action_Layer: list_folder, create_folder, read_file_metadata, read_document, create_document, update_document, insert_image_into_document, generate_image, create_drawing, update_drawing, delete_node, rename_node, move_node, open_file, open_application, run_command (the `search_files` and `organize_files` tools are added in 9.6 and 9.8, once their actions exist)
     - Set destructive predicates (overwrite, replace modes, delete), `appScope`, result caps (50 entries, 4 KB), and 64 KB limit on `contentHtml`
-    - Image bytes never go back to Gemini; `generate_image` returns `{ fileId, path }`
+    - Image bytes never go back to OpenRouter; `generate_image` returns `{ fileId, path }`
     - Update `docs/TOOLS.md` from the registry
     - _Requirements: 10.1, 10.9, 11.6, 11.7, 11.8, 11.9, 12.1_
 
@@ -290,7 +290,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
 
   - [x] 9.6 Implement the Search_Index and natural-language search
     - MiniSearch index over name, text, extracted text, title, description, category, tags, notes with type and date post-filters; incremental updates from VFS events; implement `searchFiles` action
-    - Query planner: `/api/search-query` when Gemini is available, fallback to raw text plus chrono-node date parsing
+    - Query planner: `/api/search-query` when OpenRouter is available, fallback to raw text plus chrono-node date parsing
     - Register the `search_files` tool in the Tool_Registry and update `docs/TOOLS.md`
     - Explorer `SearchBar`, result view with filename, location, description, type, open action, and type/created/modified filters
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 4.4_
@@ -343,7 +343,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
 - [x] 13. Milestone 7: Integration, polish, and E2E
   - [x] 13.1 Polish and scope enforcement
     - Verify viewport behavior at 1024x768, 1366x768, 1920x1080 and error boundaries
-    - Add `scripts/check-scope.ts` that fails on hardcoded AI responses, `placeholder` markers, and excluded features, and a build test that greps `dist/` for the key value and the string `GEMINI_API_KEY`
+    - Add `scripts/check-scope.ts` that fails on hardcoded AI responses, `placeholder` markers, and excluded features, and a build test that greps `dist/` for the key value and the string `OPENROUTER_API_KEY`
     - _Requirements: 1.11, 10.12, 16.1, 16.2, 16.3, 16.4, 16.5_
 
   - [x] 13.2 Set up the Playwright harness
@@ -383,7 +383,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, @goo
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 15.11, 12.8_
 
   - [ ]* 13.11 Write the optional real-provider integration test
-    - `tests/integration/gemini.real.test.ts` with `describe.skipIf(!process.env.GEMINI_API_KEY)`: one `/api/chat` call with a `create_folder` declaration asserting a valid `functionCall`, and one `/api/generate-image` call asserting a decodable image
+    - `tests/integration/openrouter.real.test.ts` with `describe.skipIf(!process.env.OPENROUTER_API_KEY)`: one `/api/chat` call with a `create_folder` declaration asserting a valid `functionCall`, and one `/api/generate-image` call asserting a decodable image
     - _Requirements: 15.12_
 
   - [x] 13.12 Finalize documentation and progress checklist

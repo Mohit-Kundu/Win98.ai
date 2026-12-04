@@ -1,6 +1,6 @@
 # Functionality
 
-What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.md`: all feature milestones are implemented, and the E2E suite passes against Mock_Gemini (264 unit tests, 12 browser tests).
+What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.md`: all feature milestones are implemented, and the E2E suite passes against the mock AI (264 unit tests, 12 browser tests).
 
 ## Included
 
@@ -93,8 +93,8 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - Endpoints: `/api/health`, `/chat`, `/generate-image`, `/metadata`, `/organize`, `/text-transform`.
 - Request validation, 10 MB body limit, 30 second timeout, structured errors.
 - AI provider: OpenRouter.
-- Mock_Gemini mode (`MOCK_GEMINI=1`) for offline demos and tests. Disabled in `npm start`.
-- Terminal logging (`LOG_LEVEL`): request start, end and duration, Gemini latency and errors. The browser forwards orchestrator steps, tool results, VFS write errors and ErrorBoundary catches through `POST /api/log`, so they appear in the same terminal.
+- Mock AI mode (`MOCK_GEMINI=1`) for offline demos and tests. Disabled in `npm start`.
+- Terminal logging (`LOG_LEVEL`): request start, end and duration, AI latency and errors. The browser forwards orchestrator steps, tool results, VFS write errors and ErrorBoundary catches through `POST /api/log`, so they appear in the same terminal.
 
 ### Quality tooling
 - Vitest unit and component tests, Playwright E2E tests, ESLint, TypeScript.
@@ -123,5 +123,5 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 
 ### Not yet done
 - Property-based tests and optional component tests (TD-10).
-- Automated test against the real AI provider. Tests use Mock_Gemini.
+- Automated test against the real AI provider. Tests use the mock AI.
 - Final all-milestones checkpoint in `docs/PROGRESS.md`.

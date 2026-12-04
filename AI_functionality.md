@@ -12,10 +12,9 @@ The AI has two parts:
 ```
 Feature (Clippy, CMD, Explorer, WordPad, Paint, metadata)
         |
-   src/ai/client.ts  --HTTP-->  server/routes/api.ts  -->  GeminiClient interface
-                                                              |-- Gemini      (server/gemini.ts)
+   src/ai/client.ts  --HTTP-->  server/routes/api.ts  -->  AI client interface
                                                               |-- OpenRouter  (server/openrouter.ts)
-                                                              |-- Mock_Gemini (server/mockGemini.ts)
+                                                              |-- Mock AI     (server/mockGemini.ts)
 ```
 
 ## AI features
@@ -289,27 +288,25 @@ For `text-transform`, `text` is required unless the mode is `generate`, and `gen
 
 The browser client maps these statuses back to error codes. A network failure becomes `AI_UNAVAILABLE`, and a cancelled request is marked as aborted.
 
-### Providers
+### Client implementations
 
-All providers implement the `GeminiClient` interface in `server/geminiClient.ts`, so the routes are the same for each.
+OpenRouter is the only supported provider. The routes depend on the AI client interface in `server/geminiClient.ts`, so tests can swap in a mock.
 
-| Provider | File | Notes |
+| Implementation | File | Notes |
 | --- | --- | --- |
-| OpenRouter (default) | `server/openrouter.ts` | Converts the Gemini-shaped conversation to OpenAI chat messages and back. Synthesizes tool call ids. Strips Markdown fences from JSON replies. |
-| Gemini | `server/gemini.ts` | Uses `@google/genai`. Returns model parts unchanged so thought signatures survive. Automatic function calling is off, because the browser runs the tools. |
-| Mock_Gemini | `server/mockGemini.ts` | Scripted and deterministic. For tests and offline demos. |
+| OpenRouter | `server/openrouter.ts` | Converts the conversation to OpenAI chat messages and back. Synthesizes tool call ids. Strips Markdown fences from JSON replies. |
+| Mock AI | `server/mockGemini.ts` | Scripted and deterministic. For tests and offline demos. |
 
-`AI_PROVIDER` selects the provider (`openrouter` or `gemini`). Any other value stops the server at startup.
+
 
 ### Structured output
 
-`metadata` and `organize` ask for JSON that matches a schema. The reply is parsed and validated, and a bad reply gives `AI_FAILED`. `text-transform` returns plain text. `chat` uses the provider's tool calling.
+`metadata` and `organize` ask for JSON that matches a schema. The reply is parsed and validated, and a bad reply gives `AI_FAILED`. `text-transform` returns plain text. `chat` uses OpenRouter tool calling.
 
 ### Image generation
 
 - **OpenRouter, `OPENROUTER_IMAGE_API=images` (default).** Calls `POST /images`, for image-only models such as FLUX.
-- **OpenRouter, `OPENROUTER_IMAGE_API=chat`.** Calls chat completions with image output, for Gemini image models.
-- **Gemini.** Calls `generateContent` on the image model and takes the first image part.
+- **OpenRouter, `OPENROUTER_IMAGE_API=chat`.** Calls chat completions with image output.
 
 ### Configuration (`.env`)
 
@@ -317,22 +314,18 @@ These variables are server-only. Never expose them through `VITE_*`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AI_PROVIDER` | `openrouter` | `openrouter` or `gemini` |
 | `OPENROUTER_API_KEY` | none | Enables OpenRouter |
 | `OPENROUTER_TEXT_MODEL` | `deepseek/deepseek-v4-flash` | Chat, text and JSON tasks |
 | `OPENROUTER_IMAGE_MODEL` | `black-forest-labs/flux.2-klein-4b` | Image generation |
 | `OPENROUTER_IMAGE_API` | `images` | `images` or `chat` |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Override the endpoint |
-| `GEMINI_API_KEY` | none | Enables Gemini |
-| `GEMINI_TEXT_MODEL` | `gemini-3.8-flash` | Chat, text and JSON tasks |
-| `GEMINI_IMAGE_MODEL` | `gemini-nano-banana-2.1` | Image generation |
-| `MOCK_GEMINI` | none | `1` uses Mock_Gemini |
+| `MOCK_GEMINI` | none | `1` uses the mock AI |
 | `PORT` | `8787` | Server port |
 | `LOG_LEVEL` | none | Terminal log detail |
 
 With no key, the server starts, `/api/health` reports `ai: false`, and AI endpoints answer 503. The rest of the desktop keeps working.
 
-## Mock_Gemini
+## Mock AI
 
 Used when `MOCK_GEMINI=1`. It is blocked under `npm start` (the `--production` flag), and the module is only loaded by dynamic import, so production never loads it. Only the model call is replaced. Routes, validation, limits and error mapping are the real code.
 
@@ -355,4 +348,4 @@ Used when `MOCK_GEMINI=1`. It is blocked under `npm start` (the `--production` f
 ## Adding AI functionality
 
 - **A new tool:** define it with `defineTool` in `src/ai/tools/`, then add it to `coreTools` in `src/ai/tools/index.ts`. Tool names must match `^[a-z][a-z0-9_]{2,63}$`. Set `destructive` and `describeForConfirm` if it can overwrite or remove data, and set `appScope` to limit it to certain apps.
-- **A new endpoint:** add request and response schemas to `shared/api-contracts.ts`, a method on `GeminiClient` and each provider, a `post(...)` line in `server/routes/api.ts`, and a method on `aiClient` in `src/ai/client.ts`.
+- **A new endpoint:** add request and response schemas to `shared/api-contracts.ts`, a method on the AI client interface and its implementations, a `post(...)` line in `server/routes/api.ts`, and a method on `aiClient` in `src/ai/client.ts`.

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { freshDesktop } from './helpers';
 
-// E2E 8: Report on AI demo (Requirements 13.1-13.6, 15.11, 12.8). Runs against Mock_Gemini (MOCK_GEMINI=1)
+// E2E 8: Report on AI demo (Requirements 13.1-13.6, 15.11, 12.8). Runs against the mock AI (MOCK_GEMINI=1)
 // with the script tests/fixtures/scripts/report-on-ai.json.
 
 const DOC = 'Report on AI.wpd';

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { freshDesktop } from './helpers';
 
-// E2E 7: Clippy folder creation (Requirement 15.10). Runs against Mock_Gemini (MOCK_GEMINI=1).
+// E2E 7: Clippy folder creation (Requirement 15.10). Runs against the mock AI (MOCK_GEMINI=1).
 
 async function openApp(page: Page, title: string) {
   await page.locator('.desktop-icon', { hasText: title }).focus();

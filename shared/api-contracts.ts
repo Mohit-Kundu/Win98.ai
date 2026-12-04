@@ -42,7 +42,7 @@ export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 // ---------- POST /api/chat ----------
 
 /**
- * A Gemini content part. Loose so unknown keys (e.g. `thoughtSignature`, `thought`)
+ * A content part. Loose so unknown keys (e.g. `thoughtSignature`, `thought`)
  * survive validation and the model turn can be echoed back verbatim.
  */
 export const PartSchema = z.looseObject({

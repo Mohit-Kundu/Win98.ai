@@ -19,7 +19,7 @@ export interface TextTransformOutput {
   html: string;
 }
 
-/** Ask Gemini to generate or transform text. Never throws. */
+/** Ask the AI to generate or transform text. Never throws. */
 export async function textTransform(
   input: TextTransformInput,
   opts?: { signal?: AbortSignal },

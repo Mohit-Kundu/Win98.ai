@@ -19,9 +19,9 @@ interface Rule {
 const SOURCE_DIRS = ['src', 'server', 'shared'];
 const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|css|html)$/;
 const TEST_FILE = /\.(test|spec)\.[tj]sx?$/;
-/** Mock_Gemini and its fixtures are test-only and never loaded in production (Requirement 15.2). */
+/** The mock AI and its fixtures are test-only and never loaded in production (Requirement 15.2). */
 const MOCK_FILES = new Set(['server/mockGemini.ts']);
-/** The only production file allowed to load Mock_Gemini (dynamic import guarded by MOCK_GEMINI=1). */
+/** The only production file allowed to load the mock AI (dynamic import guarded by MOCK_GEMINI=1). */
 const MOCK_LOADER = 'server/index.ts';
 
 // Requirement 16.5: no placeholder UI. The HTML `placeholder=` attribute on inputs is real UI and allowed.
@@ -95,7 +95,7 @@ export function scanScope(root: string): Violation[] {
       scanLines(file, PLACEHOLDER_RULES, source, out);
       scanLines(file, HARDCODED_AI_RULES, source, out);
       scanLines(file, EXCLUDED_RULES, source, out);
-      // Mock_Gemini must not be referenced from the browser bundle or any server file except the guarded loader.
+      // The mock AI must not be referenced from the browser bundle or any server file except the guarded loader.
       if (file !== MOCK_LOADER) {
         scanLines(file, [{ rule: 'mock Gemini in production code', re: /mockGemini|MOCK_GEMINI|tests\/fixtures/ }], source, out);
       }

@@ -2,13 +2,13 @@
 
 ## Overview
 
-WinDos98_Desktop is a single-page React + TypeScript application (Vite) with a small Node/Express server. The browser owns all user data (IndexedDB through Dexie) and all tool execution. The server owns the Gemini API key and exposes thin, validated proxy endpoints.
+WinDos98_Desktop is a single-page React + TypeScript application (Vite) with a small Node/Express server. The browser owns all user data (IndexedDB through Dexie) and all tool execution. The server owns the OpenRouter API key and exposes thin, validated proxy endpoints.
 
 Key decisions:
 
 1. One data layer. A single VFS (Dexie) is the source of truth for every app. Apps never touch Dexie directly. They call the Action_Layer.
 2. One AI path. Clippy and CMD natural-language mode share one Orchestrator. WordPad, Paint, and Explorer AI features use narrow single-shot endpoints that go through the same proxy and the same Zod-validated contracts.
-3. Real tool calling. The Tool_Registry converts Zod schemas to Gemini function declarations. The server forwards them to Gemini. The client runs the loop, validates arguments, runs handlers against IndexedDB, and sends `functionResponse` parts back. The server never executes tools.
+3. Real tool calling. The Tool_Registry converts Zod schemas to OpenRouter function declarations. The server forwards them to OpenRouter. The client runs the loop, validates arguments, runs handlers against IndexedDB, and sends `functionResponse` parts back. The server never executes tools.
 4. Library first. Custom code is limited to the VFS, the Action_Layer and Tool_Registry glue, the Orchestrator loop, the window store, and app UI composition.
 5. Document formats are storage-stable. WordPad stores TipTap JSON with images referenced by VFS node ID. Paint stores PNG blobs.
 
@@ -31,11 +31,11 @@ flowchart LR
     UI --> WM[Window store Zustand]
   end
   subgraph Server[Express AI_Proxy]
-    API[/api/*  Zod validation/] --> GEN[@google/genai]
+    API[/api/*  Zod validation/] --> GEN[OpenRouter HTTP client]
   end
   ORCH -- fetch /api/chat --> API
   UI -- fetch /api/generate-image, /api/metadata, ... --> API
-  GEN --> G[(Gemini)]
+  GEN --> G[(OpenRouter)]
 ```
 
 Layering rules (enforced with an ESLint `no-restricted-imports` rule):
@@ -62,7 +62,7 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
   vite.config.ts            # /api proxy -> http://localhost:8787 in dev
   vitest.config.ts
   playwright.config.ts
-  .env.example              # GEMINI_API_KEY, GEMINI_TEXT_MODEL, GEMINI_IMAGE_MODEL, MOCK_GEMINI
+  .env.example              # OPENROUTER_API_KEY, OPENROUTER_TEXT_MODEL, OPENROUTER_IMAGE_MODEL, MOCK_GEMINI
   docs/                     # ADRs, DEPENDENCIES, PROGRESS, TECH_DEBT, INTERFACES, TOOLS, TEST_RESULTS
   shared/                   # code imported by both client and server
     api-contracts.ts        # Zod schemas for every /api request and response
@@ -85,8 +85,8 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
   server/
     index.ts                # Express app factory + listen
     routes/                 # chat.ts, generateImage.ts, metadata.ts, searchQuery.ts, organize.ts, textTransform.ts
-    gemini.ts               # @google/genai wrapper (real)
-    mockGemini.ts           # Mock_Gemini (scripted), selected by MOCK_GEMINI=1
+    openrouter.ts           # OpenRouter client (real)
+    mockGemini.ts           # Mock_AI (scripted), selected by MOCK_GEMINI=1
   tests/
     unit/ integration/ fixtures/ (scripted tool-call scripts, stub.png)
   e2e/                      # Playwright specs 1-8
@@ -102,9 +102,9 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
 | Canvas / Paint | Fabric.js (selected) | Konva, raw canvas + custom history | Fabric has free drawing brushes (pencil, eraser via `EraserBrush` or white brush), line/rect/ellipse objects, `toDataURL`/`toBlob`, JSON state. Image loading as editable objects. | Tool switching, undo/redo stack (snapshot JSON, cap 100), eraser behavior, palette. | Fabric's eraser is a separate package in v6. Fallback: draw eraser strokes with background color on a flattened canvas. Bundle is larger than Konva. |
 | Canvas alternative | Konva | Fabric | Better scene graph and React bindings, but no built-in free-drawing brush. More custom drawing code. | Brush engine. | Rejected for MVP. |
 | Clippy character | `clippyjs` pinned exactly to `0.1.0` (MIT, repo github.com/pi0/clippyjs, now pithings/clippy, last published Feb 2026) | `@kusainovv/react-clippy` (React TS rewrite, newer but small user base), `clippyjsreworked` / `@xeserv/clippyjs` (older forks), `react-clippy` (unmaintained) | Provides the classic Clippy sprite assets and animations, a queued action system for animations and speech balloons, and async text streaming. Requirement says reuse existing assets. | Small React component `ClippyAgent` that mounts the agent imperatively in a `useEffect` and maps orchestrator states idle/thinking/speaking to clippyjs animations. Conversation uses our own 98.css chat window, not the speech balloon, for long output. Text-to-Speech is not used (voice is out of scope). Agent assets are bundled locally under `public/clippy/` and served from the app, so it works offline and in Playwright. | Fallback if `clippyjs` fails with React 18/Vite: `@kusainovv/react-clippy`. License of the Microsoft Agent assets needs a note in the ADR. |
-| Gemini access | @google/genai | `@google/generative-ai` (deprecated), raw REST | The current official SDK. Supports `functionDeclarations`, `parametersJsonSchema`, and image output through `responseModalities`. | `server/gemini.ts` wrapper (about 100 lines). | SDK is server-only. Thought signatures: preserve model `parts` verbatim when echoing a tool-call turn (see Risks). |
-| Text/tool model | Configurable, default `gemini-3.8-flash` (env `GEMINI_TEXT_MODEL`) | Other Gemini flash or pro releases | `gemini-3.8-flash` is the GA model ID in the Gemini Developer API (released Sept 2026). Supports function calling and JSON output. | None. | Model IDs change over time, so the ID stays env-configurable. Free-tier rate limits apply. |
-| Image model | Configurable, default `gemini-nano-banana-2.1` (Nano Banana 2.1, GA Oct 2026, an update to Nano Banana 2 / Gemini 3.1 Flash Image; env `GEMINI_IMAGE_MODEL`) | Imagen models through `generateImages` | Native image output through `generateContent` with `responseModalities: ['TEXT','IMAGE']`. Same SDK and key. | Extract the first `inlineData` part and return base64 PNG. | May return JPEG, need to re-encode to PNG on the client through canvas. Safety blocks return no image part, which we map to an error. |
+| OpenRouter access | Direct HTTP (`fetch`) | Vendor SDKs | OpenRouter exposes an OpenAI-compatible API with tool calling and image output. | `server/openrouter.ts` client. | Server-only. Tool-call ids are synthesized per model turn (see Risks). |
+| Text/tool model | Configurable, default `deepseek/deepseek-v4-flash` (env `OPENROUTER_TEXT_MODEL`) | Other OpenRouter models | Supports function calling and JSON output. | None. | Model IDs change over time, so the ID stays env-configurable. Rate limits apply. |
+| Image model | Configurable, default `black-forest-labs/flux.2-klein-4b` (env `OPENROUTER_IMAGE_MODEL`) | Image-capable chat models (`OPENROUTER_IMAGE_API=chat`) | Image output through OpenRouter's image endpoint. Same key. | Return base64 PNG. | May return JPEG, need to re-encode to PNG on the client through canvas. Failures return no image, which we map to an error. |
 | State | Zustand | Redux, Jotai | Small, works outside React (Orchestrator can read state). | Stores. | None. |
 | Persistence | Dexie | idb, localForage | Typed tables, transactions, live subscriptions. | Schema, service. | Safari Blob storage quirks. Store content as `ArrayBuffer` plus MIME. |
 | Rich text | TipTap (StarterKit, Underline, Image extension) | Lexical, Slate | JSON document model, extensions for headings, lists, bold, italic, underline, history, shortcuts. | Custom Image node with `vfsId` attribute and `NodeView` resolving object URLs. | Pin versions. |
@@ -112,8 +112,8 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
 | Terminal | @xterm/xterm | Custom div-based console | Proper input, history, rendering. | Line editor (xterm has none): buffer, backspace, arrows, history. | Line editor is about 100 lines. Use `@xterm/addon-fit`. |
 | PDF text | pdfjs-dist | pdf-parse | Browser-ready. | Worker setup, text extraction function. | Worker bundling with Vite (`?url` import). |
 | Search | MiniSearch | Lunr, FlexSearch | Small, field boosts, prefix and fuzzy, serializable. | Document builder, filter by type and date in post-filter. | Rebuild on load, incremental on change. |
-| Date parsing | chrono-node | Gemini only | Resolves "last week" deterministically when Gemini is down or returns text. | Fallback in query planner. | None. |
-| Validation | Zod | Valibot | Required. Zod 4 provides `z.toJSONSchema`. | Converter wrapper. | Gemini supports a subset of JSON Schema. Strip unsupported keywords in the converter (see Tool_Registry). |
+| Date parsing | chrono-node | OpenRouter only | Resolves "last week" deterministically when OpenRouter is down or returns text. | Fallback in query planner. | None. |
+| Validation | Zod | Valibot | Required. Zod 4 provides `z.toJSONSchema`. | Converter wrapper. | OpenRouter supports a subset of JSON Schema. Strip unsupported keywords in the converter (see Tool_Registry). |
 | Server | Express | Fastify | Required. | Routes. | None. |
 | Tests | Vitest, fake-indexeddb, @testing-library/react, fast-check, Playwright | Jest, Cypress | Vite-native. fast-check satisfies property-testing needs. | Fixtures. | None. |
 
@@ -275,7 +275,7 @@ interface ToolDef<I extends z.ZodTypeAny, O> {
 interface ToolContext { actions: Actions; signal: AbortSignal; }
 ```
 
-Conversion to Gemini declarations:
+Conversion to OpenRouter declarations:
 
 ```ts
 function toFunctionDeclaration(t: ToolDef<any, any>) {
@@ -285,7 +285,7 @@ function toFunctionDeclaration(t: ToolDef<any, any>) {
 }
 ```
 
-`sanitizeForGemini` removes keywords Gemini rejects (for example `additionalProperties: false`, `$ref` cycles, `format` values other than `enum`/`date-time`) and fails a unit test if the output contains any. Tools use only flat objects, enums, arrays, strings, numbers, booleans.
+`sanitizeForGemini` removes keywords OpenRouter rejects (for example `additionalProperties: false`, `$ref` cycles, `format` values other than `enum`/`date-time`) and fails a unit test if the output contains any. Tools use only flat objects, enums, arrays, strings, numbers, booleans.
 
 Initial tool set (each maps to an action):
 
@@ -311,7 +311,7 @@ Notes:
 
 - `organize_files` is marked destructive-with-preview. In the Explorer-driven flow the user confirms through `OrganizeProposalDialog` (Req 4.6). In the Clippy and CMD flow the Orchestrator confirmation text lists each move through `describeForConfirm`. Declining moves nothing in both flows (Req 4.7, 10.10).
 - Tool results are `Result<T>` objects, JSON-serialized into `functionResponse.response`. Large payloads are summarized: file lists are capped at 50 entries and text at 4 KB, with `truncated: true`.
-- Image bytes never return to Gemini. `generate_image` returns `{ fileId, path }`. The model passes `fileId` to `insert_image_into_document`.
+- Image bytes never return to OpenRouter. `generate_image` returns `{ fileId, path }`. The model passes `fileId` to `insert_image_into_document`.
 
 ### Orchestrator
 
@@ -338,7 +338,7 @@ executed = 0
 repeat:
   resp = POST /api/chat { contents: history, tools: declarations(activeApp), context }
   if resp.error -> stoppedBy='error'; break
-  history.push(resp.modelContent)         // exact parts as returned (preserves thought signatures)
+  history.push(resp.modelContent)         // exact parts as returned
   calls = resp.functionCalls
   if calls empty -> finalText = resp.text; stoppedBy='model_done'; break
   responses = []
@@ -365,23 +365,23 @@ Rules:
 
 ### Server API (AI_Proxy)
 
-All endpoints: `POST`, JSON, 10 MB limit (`express.json({ limit: '10mb' })`, oversize returns 413). Each body is parsed by a Zod schema from `shared/api-contracts.ts`. Failure returns 400 `{ error: { code: 'VALIDATION', message, issues } }`. Gemini call timeout: `AbortSignal.timeout(30000)` → 504 `{ error: { code: 'AI_TIMEOUT' } }`. Other Gemini errors → 502 `AI_FAILED`. The key is read once from `process.env.GEMINI_API_KEY`. If missing, the server starts, `GET /api/health` returns `{ ai: false }`, and AI endpoints return 503 `AI_UNAVAILABLE`. Error messages are generic strings. Raw SDK errors are logged server-side and never returned.
+All endpoints: `POST`, JSON, 10 MB limit (`express.json({ limit: '10mb' })`, oversize returns 413). Each body is parsed by a Zod schema from `shared/api-contracts.ts`. Failure returns 400 `{ error: { code: 'VALIDATION', message, issues } }`. OpenRouter call timeout: `AbortSignal.timeout(30000)` → 504 `{ error: { code: 'AI_TIMEOUT' } }`. Other OpenRouter errors → 502 `AI_FAILED`. The key is read once from `process.env.OPENROUTER_API_KEY`. If missing, the server starts, `GET /api/health` returns `{ ai: false }`, and AI endpoints return 503 `AI_UNAVAILABLE`. Error messages are generic strings. Raw SDK errors are logged server-side and never returned.
 
 | Endpoint | Request | Response | Notes |
 |---|---|---|---|
-| `GET /api/health` | none | `{ ok: true, ai: boolean }` | Used by the client to decide Gemini availability (Req 5.3/5.4). |
-| `POST /api/chat` | `{ contents: Content[], tools: FunctionDeclaration[], systemContext?: string }` | `{ modelContent: Content, text?: string, functionCalls: {name,args}[] }` | One Gemini turn. `automaticFunctionCalling` disabled. Tool mode AUTO. |
+| `GET /api/health` | none | `{ ok: true, ai: boolean }` | Used by the client to decide OpenRouter availability (Req 5.3/5.4). |
+| `POST /api/chat` | `{ contents: Content[], tools: FunctionDeclaration[], systemContext?: string }` | `{ modelContent: Content, text?: string, functionCalls: {name,args}[] }` | One OpenRouter turn. `automaticFunctionCalling` disabled. Tool mode AUTO. |
 | `POST /api/generate-image` | `{ prompt: string (<=2000), aspect?: '1:1'|'4:3'|'16:9' }` | `{ mimeType, dataBase64 }` | Returns first image part. No image part → 502 `AI_FAILED` with generic message. |
 | `POST /api/metadata` | `{ name, mime, kind: 'text'|'image'|'pdf', text?: string (<=20k chars), imageBase64?: string }` | `{ title, description, category, tags[] }` | `responseMimeType: 'application/json'` with `responseJsonSchema`. Response re-validated by Zod before return. |
 | `POST /api/search-query` | `{ query, now: ISO date, categories?: string[] }` | `{ terms: string, type?: FileType, createdRange?: [ms,ms], modifiedRange?: [ms,ms] }` | JSON schema output. |
 | `POST /api/organize` | `{ files: [{id,name,type,title?,description?,category?,tags?}], folders: string[] }` | `{ moves: [{ fileId, destination }] }` | Prefers existing folder paths. Client validates each destination. |
 | `POST /api/text-transform` | `{ mode: 'generate'|'rewrite'|'summarize'|'proofread'|'expand', text?: string, instruction?: string }` | `{ text: string }` (plain text or limited Markdown) | Client converts to sanitized HTML. |
 
-Mock_Gemini (`server/mockGemini.ts`): selected with `MOCK_GEMINI=1`. It exposes the same routes with deterministic output. For `/api/chat` it reads the last user message and the number of prior `functionResponse` turns and returns the next step from a script keyed by scenario (matching on the user text, for example `"Create a folder called AI Research in My Documents"`). A script is an array of steps: `{ calls: [{name,args}] }` or `{ text }`. Args may reference earlier results with `{{step1.fileId}}` placeholders resolved from the `functionResponse` in history, which exercises dependent calls with real values. `/api/generate-image` returns the bytes of `tests/fixtures/stub.png`. `/api/metadata` returns a deterministic title/description derived from the filename and keywords (for example "machine learning" → category "Technology/AI"). `/api/text-transform` returns deterministic transforms such as `"[rewritten] " + text`. The mock lives in `server/` but is excluded from the production start script and must not be reachable without `MOCK_GEMINI=1`. It replaces only the Gemini call layer. Express routes, Zod validation, size limits, and error mapping are the same code (so Req 15.1 AI_Proxy tests cover the real routes). Fault injection query flag `x-mock-fail: timeout|error|nokey` enables error-path tests.
+Mock_AI (`server/mockGemini.ts`): selected with `MOCK_GEMINI=1`. It exposes the same routes with deterministic output. For `/api/chat` it reads the last user message and the number of prior `functionResponse` turns and returns the next step from a script keyed by scenario (matching on the user text, for example `"Create a folder called AI Research in My Documents"`). A script is an array of steps: `{ calls: [{name,args}] }` or `{ text }`. Args may reference earlier results with `{{step1.fileId}}` placeholders resolved from the `functionResponse` in history, which exercises dependent calls with real values. `/api/generate-image` returns the bytes of `tests/fixtures/stub.png`. `/api/metadata` returns a deterministic title/description derived from the filename and keywords (for example "machine learning" → category "Technology/AI"). `/api/text-transform` returns deterministic transforms such as `"[rewritten] " + text`. The mock lives in `server/` but is excluded from the production start script and must not be reachable without `MOCK_GEMINI=1`. It replaces only the OpenRouter call layer. Express routes, Zod validation, size limits, and error mapping are the same code (so Req 15.1 AI_Proxy tests cover the real routes). Fault injection query flag `x-mock-fail: timeout|error|nokey` enables error-path tests.
 
 ### Browser/server execution architecture
 
-- Server does: validate, call Gemini, map errors. It holds no user data and executes no tools.
+- Server does: validate, call OpenRouter, map errors. It holds no user data and executes no tools.
 - Client does: build the tool list, run the loop, validate args, request confirmation, run handlers on IndexedDB, and send `functionResponse` back.
 - Each `/api/chat` call is stateless. The client sends the whole `contents` history each round (bounded: tool results are summarized, and history older than the current request is not included except the last 6 chat turns as plain text).
 
@@ -473,13 +473,13 @@ sequenceDiagram
   participant C as Clippy UI
   participant O as Orchestrator (client)
   participant P as Proxy (/api/chat)
-  participant G as Gemini
+  participant G as OpenRouter
   participant T as Tool handlers (client)
   participant V as VFS (IndexedDB)
   U->>C: "Create a report on AI ..."
   C->>O: run(userText, context)
   O->>P: contents + tool declarations
-  P->>G: generateContent (functionDeclarations)
+  P->>G: chat completion (tools)
   G-->>P: functionCall create_document {path, contentHtml with 5 sections}
   P-->>O: modelContent + functionCalls
   O->>O: validate args (Zod), check destructive
@@ -492,7 +492,7 @@ sequenceDiagram
   O->>T: generate_image
   T->>P: POST /api/generate-image
   P->>G: image model
-  G-->>P: inlineData
+  G-->>P: image data
   T->>V: write PNG
   T-->>O: ok {fileId: I}
   O->>P: functionResponse(generate_image)
@@ -525,18 +525,18 @@ Other AI paths:
 | Upload too large/unsupported | Rejected before any write; message gives size limit or allowed types. |
 | Proxy validation | 400 with issues; client shows "Invalid request" and logs details. |
 | Proxy body > 10 MB | 413 `TOO_LARGE`. Client downscales images before sending metadata requests (max 1024 px). |
-| Gemini timeout | 504 `AI_TIMEOUT` at 30 s. Orchestrator reports `stoppedBy: 'error'` with steps completed so far. |
-| Gemini missing key or offline | 503 `AI_UNAVAILABLE`. AI buttons show a disabled state with a tooltip. Search falls back to raw text (Req 5.4). |
-| Unknown tool / invalid args | Structured error returned to Gemini as `functionResponse`. No handler runs. The model may retry. Counts toward the call limit. |
+| OpenRouter timeout | 504 `AI_TIMEOUT` at 30 s. Orchestrator reports `stoppedBy: 'error'` with steps completed so far. |
+| OpenRouter missing key or offline | 503 `AI_UNAVAILABLE`. AI buttons show a disabled state with a tooltip. Search falls back to raw text (Req 5.4). |
+| Unknown tool / invalid args | Structured error returned to OpenRouter as `functionResponse`. No handler runs. The model may retry. Counts toward the call limit. |
 | Tool handler returns error | Reported as failed step. Model sees the error and can adapt. Final summary lists completed and failed steps (Req 10.17). |
 | Tool limit reached | `LIMIT_REACHED`. Final summary: "Stopped after 10 tool calls. Completed: ...". |
-| User declines confirm | `DECLINED` result sent to Gemini, no side effects. |
+| User declines confirm | `DECLINED` result sent to OpenRouter, no side effects. |
 | Metadata failure | `aiStatus: 'error'` on the node, red indicator in Explorer, file unchanged. |
 | Image decode failure | Canvas unchanged, error message. |
 | Missing image in WordPad | Placeholder inside document view, document JSON unchanged. |
 | React render error | App-level and per-window error boundaries so one app crash does not close the desktop. |
 
-Server never returns stack traces or SDK error text. The `GEMINI_API_KEY` is not in `import.meta.env`, `VITE_*` variables, or any file under `src/`. A build-time test greps `dist/` for the key's value and for the string `GEMINI_API_KEY`.
+Server never returns stack traces or SDK error text. The `OPENROUTER_API_KEY` is not in `import.meta.env`, `VITE_*` variables, or any file under `src/`. A build-time test greps `dist/` for the key's value and for the string `OPENROUTER_API_KEY`.
 
 ## Correctness Properties
 
@@ -672,7 +672,7 @@ For any action and any invalid input (nonexistent IDs, invalid names, malformed 
 
 ### Property 22: Tool declaration conversion
 
-For any registered tool, the generated function declaration has the tool's name and description, has a JSON schema with no keywords Gemini rejects, and every argument object valid under the Zod schema is also valid under the generated JSON schema.
+For any registered tool, the generated function declaration has the tool's name and description, has a JSON schema with no keywords OpenRouter rejects, and every argument object valid under the Zod schema is also valid under the generated JSON schema.
 
 **Validates: Requirements 10.1, 10.5**
 
@@ -696,7 +696,7 @@ For any scripted model that keeps returning tool calls indefinitely, the number 
 
 ### Property 26: Destructive confirmation
 
-For any tool call whose destructive predicate is true (including an overwrite of an existing file), the handler runs only after the confirm callback returns true; when it returns false the handler does not run, VFS state is unchanged, and the response sent to Gemini has code `DECLINED`.
+For any tool call whose destructive predicate is true (including an overwrite of an existing file), the handler runs only after the confirm callback returns true; when it returns false the handler does not run, VFS state is unchanged, and the response sent to OpenRouter has code `DECLINED`.
 
 **Validates: Requirements 10.9, 10.10, 12.4**
 
@@ -708,7 +708,7 @@ For any script of tool results (a mix of ok, error, declined, invalid), the succ
 
 ### Property 28: Proxy request validation and key secrecy
 
-For any request body that does not match the endpoint's Zod schema or is not JSON, the proxy returns 400 and makes no Gemini call. For any body larger than 10 MB the proxy returns 413. For any successful or error response, the body does not contain the configured API key value.
+For any request body that does not match the endpoint's Zod schema or is not JSON, the proxy returns 400 and makes no OpenRouter call. For any body larger than 10 MB the proxy returns 413. For any successful or error response, the body does not contain the configured API key value.
 
 **Validates: Requirements 10.12, 10.13, 12.7**
 
@@ -724,16 +724,16 @@ For any provider snapshot and any set of other open windows, the context sent to
 
 - Property-based tests use fast-check inside Vitest, minimum 100 runs each. Tag format: `// Feature: windos98-desktop, Property N: <title>`.
 - Unit/example tests cover specific scenarios, error codes, and UI wiring (React Testing Library).
-- Integration tests: Express app with supertest and Mock_Gemini or a stubbed `gemini.ts`; VFS with `fake-indexeddb`.
-- Playwright E2E tests run against `vite preview` or `vite dev` plus the Express server started with `MOCK_GEMINI=1`. They exercise real UI, real IndexedDB, real Orchestrator, and the real Express routes. Only the Gemini call layer is mocked.
+- Integration tests: Express app with supertest and Mock_AI or a stubbed `openrouter.ts`; VFS with `fake-indexeddb`.
+- Playwright E2E tests run against `vite preview` or `vite dev` plus the Express server started with `MOCK_GEMINI=1`. They exercise real UI, real IndexedDB, real Orchestrator, and the real Express routes. Only the OpenRouter call layer is mocked.
 - Not PBT: UI rendering, layout, Clippy animation, Start menu, viewport checks (examples/E2E); Vite proxy and build config (smoke); documentation existence (smoke); scope exclusions (a lint/grep script checks for hardcoded AI strings and a `// placeholder` ban).
 
-### Mock_Gemini and fixtures
+### Mock_AI and fixtures
 
 - `tests/fixtures/scripts/*.json`: scripted tool-call sequences with placeholders, for scenarios `create-folder`, `report-on-ai`, `search-ml`, `rewrite`.
 - `tests/fixtures/stub.png`: 64×64 PNG with a known pixel pattern, used for Paint AI and report image tests.
 - `x-mock-fail` header for timeout and error cases.
-- Optional real-provider test: `tests/integration/gemini.real.test.ts`, skipped unless `GEMINI_API_KEY` is set (`describe.skipIf`). It sends one `/api/chat` request with a `create_folder` tool declaration, asserts a `functionCall` with valid args, and one `/api/generate-image` smoke call asserting a decodable image. It makes no assertions on model wording.
+- Optional real-provider test: `tests/integration/openrouter.real.test.ts`, skipped unless `OPENROUTER_API_KEY` is set (`describe.skipIf`). It sends one `/api/chat` request with a `create_folder` tool declaration, asserts a `functionCall` with valid args, and one `/api/generate-image` smoke call asserting a decodable image. It makes no assertions on model wording.
 
 ### Requirement-to-test traceability
 
@@ -751,7 +751,7 @@ For any provider snapshot and any set of other open windows, the context sent to
 | 3.1-3.3, 3.7, 3.11-3.12 | RTL example + E2E | Explorer component tests; properties dialog |
 | 3.4-3.6, 3.8 | Vitest (PBT) + E2E | Property 8; open from Explorer in E2E 1, 2 |
 | 3.9-3.10 | Vitest (PBT) | Property 9 |
-| 4.1, 4.3 | Integration + E2E | Metadata service with Mock_Gemini; E2E 4 |
+| 4.1, 4.3 | Integration + E2E | Metadata service with Mock_AI; E2E 4 |
 | 4.2, 4.4 | Vitest (PBT) | Properties 10, 12 |
 | 4.5-4.7 | Vitest (PBT) | Property 11 |
 | 4.8 | Vitest (PBT) | Property 6 plus example for error state |
@@ -789,7 +789,7 @@ For any provider snapshot and any set of other open windows, the context sent to
 | 14.1-14.4 | Smoke | Script checks that docs exist and checklist labels are valid |
 | 15.1 | Vitest | Unit and integration suites |
 | 15.2-15.11 | Playwright | E2E 1-8 as listed in the requirements |
-| 15.12 | Vitest (conditional) | Real Gemini integration test |
+| 15.12 | Vitest (conditional) | Real OpenRouter integration test |
 | 15.13 | Process | Script updates checklist after green runs |
 | 16.1-16.5 | Smoke | Lint/grep check for hardcoded AI responses and excluded features |
 
@@ -797,8 +797,8 @@ Playwright specs: (1) paint-persistence, (2) wordpad-persistence, (3) cmd-shared
 
 ## Critical Risks and Decisions
 
-1. **Gemini tool-call loop correctness.** Echo the model turn's `parts` unchanged into history. Newer Gemini models attach thought signatures to function-call parts, and dropping them can produce 400 errors or degraded tool use. Decision: store and replay `modelContent` verbatim. Disable SDK automatic function calling. Verify against the real provider with the optional integration test.
-2. **JSON Schema subset.** Zod 4 output includes keywords Gemini rejects. Decision: use `parametersJsonSchema`, strip unsupported keywords, and keep tool schemas flat. A unit test enforces this.
+1. **OpenRouter tool-call loop correctness.** Echo the model turn's `parts` unchanged into history. Dropping or altering function-call parts can produce 400 errors or degraded tool use. Decision: store and replay `modelContent` verbatim. The server never runs tools automatically. Verify against the real provider with the optional integration test.
+2. **JSON Schema subset.** Zod 4 output includes keywords OpenRouter rejects. Decision: use `parametersJsonSchema`, strip unsupported keywords, and keep tool schemas flat. A unit test enforces this.
 3. **Large tool arguments.** The model writes the whole report inside `create_document` arguments. This can be long (several KB). Decision: allow up to 64 KB for `contentHtml` in the Zod schema, and fail with a validation error beyond that.
 4. **Image model availability and format.** Image-capable model IDs, quotas, and output format change. Decision: env-configured IDs, client-side re-encode to PNG, a generic error when no image part comes back.
 5. **Fabric eraser and history.** Fabric v6 eraser lives in a separate package. Decision: implement the eraser as a white-colored free-drawing brush on the flattened background for MVP; document in tech debt. History uses JSON snapshots, so memory is bounded by 100 snapshots of a canvas up to 1024×768 default size.
@@ -808,6 +808,6 @@ Playwright specs: (1) paint-persistence, (2) wordpad-persistence, (3) cmd-shared
 9. **Clippy package, assets licensing and CDN.** Decision: use `clippyjs` pinned exactly to 0.1.0, bundle assets locally under `public/clippy/` (no third-party CDN), and note the license in the dependency doc. Fallback if it fails with React 18/Vite: `@kusainovv/react-clippy`.
 10. **Concurrent edits.** A document open in WordPad can be changed by an AI tool. Decision: WordPad listens for VFS `updated` events; if it has no unsaved changes it reloads, otherwise it shows a conflict prompt (keep mine / take theirs).
 11. **Prompt injection through file contents.** Decision: tool results are data-only, the registry is the only execution surface, destructive tools always require confirmation, and no tool accepts raw code or URLs.
-12. **Mock fidelity.** Mock_Gemini scripts could drift from real behavior. Decision: scripts use real tool names and Zod-validated arguments, the optional real-provider test checks the contract, and the mock only replaces the Gemini call layer.
+12. **Mock fidelity.** Mock_AI scripts could drift from real behavior. Decision: scripts use real tool names and Zod-validated arguments, the optional real-provider test checks the contract, and the mock only replaces the OpenRouter call layer.
 13. **No placeholder/hardcoded AI (Req 16.5).** Decision: the mock lives only in `server/mockGemini.ts` behind `MOCK_GEMINI=1`. Production code paths never contain canned responses. A grep check runs in CI.
 14. **Storage quota.** 20 MB uploads accumulate. Decision: surface `WRITE_FAILED` with a "storage full" message and call `navigator.storage.persist()` at startup.

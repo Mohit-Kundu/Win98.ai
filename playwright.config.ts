@@ -4,7 +4,7 @@ const API_PORT = 8787;
 const WEB_PORT = 5173;
 
 // Vite (UI, proxies /api to Express) and Express (AI proxy) both start with MOCK_GEMINI=1,
-// so E2E runs never reach a real provider and need no GEMINI_API_KEY.
+// so E2E runs never reach a real provider and need no OPENROUTER_API_KEY.
 export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.spec\.ts/,

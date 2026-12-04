@@ -42,7 +42,7 @@ describe('toOpenAiMessages', () => {
 });
 
 describe('OpenRouter client', () => {
-  it('maps tool calls to a Gemini-shaped model turn', async () => {
+  it('maps tool calls to a model turn', async () => {
     const { client, fetchMock } = clientReplying({
       choices: [{ message: { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'open_app', arguments: '{"app":"paint"}' } }] } }],
     });
@@ -88,7 +88,7 @@ describe('OpenRouter client', () => {
     expect(JSON.parse(call[1].body)).toMatchObject({ model: 'image/model', prompt: 'cat', aspect_ratio: '4:3' });
   });
 
-  it('maps HTTP failures to GeminiError codes', async () => {
+  it('maps HTTP failures to AI error codes', async () => {
     const auth = clientReplying({}, 401).client;
     await expect(auth.textTransform({ mode: 'summarize', text: 'x' }, signal)).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
     const bad = clientReplying({}, 500).client;

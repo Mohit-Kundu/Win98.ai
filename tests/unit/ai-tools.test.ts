@@ -58,7 +58,7 @@ const val = async (name: string, args: unknown) => {
 };
 
 describe('tool registration', () => {
-  it('registers the expected tools with valid Gemini declarations, idempotently', () => {
+  it('registers the expected tools with valid function declarations, idempotently', () => {
     registerCoreTools(reg);
     expect(reg.list().map((t) => t.name).sort()).toEqual(coreTools.map((t) => t.name).sort());
     expect(reg.list()).toHaveLength(18);

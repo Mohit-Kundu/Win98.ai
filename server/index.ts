@@ -35,11 +35,11 @@ const requestLogger: RequestHandler = (req, res, next) => {
 export const DEFAULT_PORT = 8787;
 
 export type AppOptions = ApiOptions & {
-  /** Extra middleware mounted before /api (used by Mock_Gemini to read x-mock-* headers). */
+  /** Extra middleware mounted before /api (used by the mock AI to read x-mock-* headers). */
   middleware?: RequestHandler[];
 };
 
-/** App factory. The Gemini layer is injected so tests and Mock_Gemini (MOCK_GEMINI=1) can replace it. */
+/** App factory. The AI client is injected so tests and the mock AI (MOCK_GEMINI=1) can replace it. */
 export function createApp(opts: AppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -73,7 +73,7 @@ export interface Selection {
 }
 
 /**
- * Chooses the provider. Mock_Gemini is used only when MOCK_GEMINI=1 and the process was not started with
+ * Chooses the provider. The mock AI is used only when MOCK_GEMINI=1 and the process was not started with
  * `--production` (the `npm start` script). The mock module is loaded with a dynamic import, so it is never
  * loaded otherwise.
  */

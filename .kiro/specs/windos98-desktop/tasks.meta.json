@@ -341,7 +341,7 @@
         "timestamp": 1795062809547
       }
     ],
-    "7.3 Implement Mock_Gemini and fixtures": [
+    "7.3 Implement Mock_AI and fixtures": [
       {
         "executionId": "8a3fe635-604c-4ccd-af9f-31267da6192f",
         "chatSessionId": "sess_18ae6dab-dc9d-4ae2-b4e8-83106910668e",
@@ -870,7 +870,7 @@
         "timestamp": 1795065166007
       }
     ],
-    "7. Milestone 4: Express Gemini proxy, tool registry, orchestrator, context providers, confirmations": [
+    "7. Milestone 4: Express OpenRouter proxy, tool registry, orchestrator, context providers, confirmations": [
       {
         "executionId": "8a3fe635-604c-4ccd-af9f-31267da6192f",
         "chatSessionId": "sess_18ae6dab-dc9d-4ae2-b4e8-83106910668e",

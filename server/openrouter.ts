@@ -26,7 +26,7 @@ export const DEFAULT_OPENROUTER_TEXT_MODEL = 'deepseek/deepseek-v4-flash';
 export const ORGANIZE_TUNING = { temperature: 0.2, reasoning: { effort: 'none' } };
 export const DEFAULT_OPENROUTER_IMAGE_MODEL = 'black-forest-labs/flux.2-klein-4b';
 
-/** images uses POST /images (image-only models like FLUX). chat uses chat completions with image modalities (e.g. Gemini image models). */
+/** images uses POST /images (image-only models like FLUX). chat uses chat completions with image modalities (e.g. image-capable chat models). */
 export type ImageApi = 'images' | 'chat';
 
 export interface OpenRouterEnv {
@@ -80,8 +80,8 @@ interface CompletionResponse {
 }
 
 /**
- * Converts the Gemini-shaped conversation the client sends into OpenAI chat messages.
- * Gemini function calls may lack ids, so ids are synthesized per model turn and matched to the
+ * Converts the conversation the client sends into OpenAI chat messages.
+ * Function calls may lack ids, so ids are synthesized per model turn and matched to the
  * following functionResponse parts by name, in order.
  */
 export function toOpenAiMessages(contents: Content[], system: string): Message[] {

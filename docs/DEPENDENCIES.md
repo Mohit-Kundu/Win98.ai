@@ -26,7 +26,6 @@ Libraries are installed in the task that first uses them. Each entry records the
 | Package | Purpose | Added in task |
 |---|---|---|
 | express | AI_Proxy HTTP server | 7.2 |
-| @google/genai | Gemini SDK (server only) | 7.2 |
 | tsx | Runs the TypeScript server (`npm run server`, port 8787) | 7.2 |
 | @types/express | Express types | 7.2 |
 | supertest, @types/supertest | HTTP tests for the proxy (used in 7.2, extended in 7.5) | 7.2 |
@@ -43,15 +42,15 @@ All planned libraries are installed (TipTap, Fabric.js, @xterm/xterm, pdfjs-dist
 | Window manager | react-rnd + Zustand | OS-GUI.js | See ADR-3 in `ARCHITECTURE_DECISIONS.md`. |
 | Canvas | Fabric.js | Konva | Eraser is a separate package in v6. See TD-2. |
 | Clippy | `clippyjs` pinned exactly to `0.1.0` (MIT) | `@kusainovv/react-clippy` (fallback), `clippyjsreworked`, `@xeserv/clippyjs`, `react-clippy` | Assets bundled in `public/clippy/`. Microsoft Agent asset license note in ADR-4. |
-| Gemini | `@google/genai` | `@google/generative-ai` (deprecated) | Server only. |
-| Text model | `gemini-3.8-flash` (env `GEMINI_TEXT_MODEL`) | | ID stays configurable. |
-| Image model | `gemini-nano-banana-2.1` (env `GEMINI_IMAGE_MODEL`) | Imagen | Output may be JPEG, re-encode to PNG. |
+| AI provider | OpenRouter (HTTP, no SDK) | | Server only. |
+| Text model | `deepseek/deepseek-v4-flash` (env `OPENROUTER_TEXT_MODEL`) | | ID stays configurable. |
+| Image model | `black-forest-labs/flux.2-klein-4b` (env `OPENROUTER_IMAGE_MODEL`) | | Output may be JPEG, re-encode to PNG. |
 | Rich text | TipTap (StarterKit, Underline, Image) | Lexical, Slate | Pin versions. |
 | HTML sanitize | DOMPurify | sanitize-html | Run before any `setContent`. |
 | Terminal | @xterm/xterm + @xterm/addon-fit | Custom console | Own line editor. |
 | PDF text | pdfjs-dist | pdf-parse | Worker via `?url` import. |
 | Search | MiniSearch | Lunr, FlexSearch | |
-| Date parsing | chrono-node | Gemini only | Fallback when AI is down. |
+| Date parsing | chrono-node | AI only | Fallback when AI is down. |
 | Server | Express | Fastify | |
 | Server tests | supertest | | |
 
