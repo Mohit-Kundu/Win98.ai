@@ -11,7 +11,7 @@ import {
   organizePrompt,
   parseJson,
   transformPrompt,
-} from './gemini.js';
+} from './prompts.js';
 import { createLogger } from './logger.js';
 import { errorSummary } from '../shared/log.js';
 const log = createLogger('openrouter');

@@ -87,10 +87,10 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - Tools (18): `list_folder`, `create_folder`, `read_file_metadata`, `read_document`, `create_document`, `update_document`, `insert_image_into_document`, `generate_image`, `create_drawing`, `update_drawing`, `delete_node`, `rename_node`, `move_node`, `open_file`, `open_application`, `run_command`, `search_files`, `organize_files`.
 
 ### AI proxy server
-- Express server that holds the Gemini API key and forwards requests. The key never reaches the browser.
+- Express server that holds the OpenRouter API key and forwards requests. The key never reaches the browser.
 - Endpoints: `/api/health`, `/chat`, `/generate-image`, `/metadata`, `/organize`, `/text-transform`.
 - Request validation, 10 MB body limit, 30 second timeout, structured errors.
-- Selectable AI provider: OpenRouter (default) or Gemini, chosen with `AI_PROVIDER`.
+- AI provider: OpenRouter.
 - Mock_Gemini mode (`MOCK_GEMINI=1`) for offline demos and tests. Disabled in `npm start`.
 - Terminal logging (`LOG_LEVEL`): request start, end and duration, Gemini latency and errors. The browser forwards orchestrator steps, tool results, VFS write errors and ErrorBoundary catches through `POST /api/log`, so they appear in the same terminal.
 
@@ -116,10 +116,10 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - WordPad AI Rewrite can report "The selection has no text" after a triple-click selection (TD-6).
 - Closing Explorer while Paint is open may not work in some cases (TD-5).
 - Data is local to one browser profile. Clearing site data deletes the files, including the Recycle Bin, and there is no export or backup.
-- AI features need a Gemini API key and network access. Without one they report "AI is not available".
-- Image generation depends on the configured Gemini image model being available to your key.
+- AI features need an OpenRouter API key and network access. Without one they report "AI is not available".
+- Image generation depends on the configured OpenRouter image model being available to your key.
 
 ### Not yet done
 - Property-based tests and optional component tests (TD-10).
-- Automated test against the real Gemini API. Tests use Mock_Gemini.
+- Automated test against the real AI provider. Tests use Mock_Gemini.
 - Final all-milestones checkpoint in `docs/PROGRESS.md`.

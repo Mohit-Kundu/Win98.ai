@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createOpenRouterClient, createOpenRouterClientFromEnv, toOpenAiMessages } from './openrouter.js';
-import { resolveProvider, selectGeminiClient } from './index.js';
+import { selectGeminiClient } from './index.js';
 
 const signal = new AbortController().signal;
 
@@ -17,20 +17,13 @@ function clientReplying(body: unknown, status = 200, imageApi: 'images' | 'chat'
   return { client, fetchMock };
 }
 
-describe('provider flag', () => {
-  it('defaults to openrouter and accepts gemini', () => {
-    expect(resolveProvider({})).toBe('openrouter');
-    expect(resolveProvider({ AI_PROVIDER: 'Gemini' })).toBe('gemini');
-    expect(() => resolveProvider({ AI_PROVIDER: 'nope' })).toThrow();
-  });
-  it('selects the client matching the flag and its key', async () => {
-    expect((await selectGeminiClient({ AI_PROVIDER: 'openrouter', GEMINI_API_KEY: 'g' }, ['node', 'x'])).gemini).toBeNull();
-    expect((await selectGeminiClient({ AI_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'o' }, ['node', 'x'])).gemini).not.toBeNull();
-    expect((await selectGeminiClient({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'g' }, ['node', 'x'])).gemini).not.toBeNull();
+describe('client selection', () => {
+  it('selects the OpenRouter client only when its key is set', async () => {
+    expect((await selectGeminiClient({}, ['node', 'x'])).gemini).toBeNull();
+    expect((await selectGeminiClient({ OPENROUTER_API_KEY: 'o' }, ['node', 'x'])).gemini).not.toBeNull();
     expect(createOpenRouterClientFromEnv({})).toBeNull();
   });
 });
-
 describe('toOpenAiMessages', () => {
   it('pairs id-less function calls with their responses', () => {
     const msgs = toOpenAiMessages(
