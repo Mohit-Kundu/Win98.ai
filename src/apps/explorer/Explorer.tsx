@@ -19,7 +19,7 @@ import type { AppProps } from '../../desktop/appRegistry';
 import { ConfirmDialog, MessageBox, PromptDialog } from '../../ui/dialogs';
 import { AddressBar } from './AddressBar';
 import { ContextMenu, type MenuCommand } from './ContextMenu';
-import { FileList } from './FileList';
+import { FileList, type SelectModifiers } from './FileList';
 import { joinPath } from './fileTypes';
 import { OrganizeProposalDialog } from './OrganizeProposalDialog';
 import { FolderTree } from './FolderTree';
@@ -33,8 +33,8 @@ type Modal =
   | { kind: 'message'; message: string }
   | { kind: 'newFolder' }
   | { kind: 'rename'; node: NodeRecord }
-  | { kind: 'move'; node: NodeRecord }
-  | { kind: 'delete'; node: NodeRecord }
+  | { kind: 'move'; nodes: NodeRecord[] }
+  | { kind: 'delete'; nodes: NodeRecord[] }
   | { kind: 'overwrite'; name: string; bytes: ArrayBuffer; mime: string; path: string }
   | { kind: 'properties'; nodeId: string }
   | { kind: 'organize'; proposal: OrganizeProposal };
@@ -48,7 +48,8 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   const [rootId, setRootId] = useState<string | null>(null);
   const [folderId, setFolderId] = useState<string | null>(initialFolderId(launchArgs));
   const [folderPath, setFolderPath] = useState('C:\\');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const anchorId = useRef<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [modal, setModal] = useState<Modal | null>(null);
   const [search, setSearch] = useState<{ hits: SearchHit[]; plan: SearchPlan } | null>(null);
@@ -61,7 +62,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   // The Recycle Bin folder opens only from its own window.
   const items = useMemo(() => allItems.filter((n) => n.system !== 'recycleBin'), [allItems]);
   useContextProvider('explorer', windowId, () =>
-    folderId === null ? undefined : { app: 'explorer', folderId, folderPath, selectedIds: selectedId ? [selectedId] : [] },
+    folderId === null ? undefined : { app: 'explorer', folderId, folderPath, selectedIds },
   );
 
   // Resolve the root folder once. Also the fallback when the shown folder disappears.
@@ -97,11 +98,34 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
     [fail],
   );
 
-  const selected = items.find((n) => n.id === selectedId) ?? null;
+  const selectedNodes = useMemo(() => items.filter((n) => selectedIds.includes(n.id)), [items, selectedIds]);
+  // Single-item commands (open, rename, properties, retry) apply only when exactly one item is selected.
+  const selected = selectedNodes.length === 1 ? (selectedNodes[0] ?? null) : null;
+
+  /** Click selection: plain click selects one, Ctrl toggles, Shift selects the range from the anchor. */
+  const select = (id: string | null, mods?: SelectModifiers) => {
+    if (id === null) {
+      setSelectedIds([]);
+      anchorId.current = null;
+    } else if (mods?.shift && anchorId.current !== null) {
+      const a = items.findIndex((n) => n.id === anchorId.current);
+      const b = items.findIndex((n) => n.id === id);
+      if (a < 0 || b < 0) return setSelectedIds([id]);
+      const [lo, hi] = a < b ? [a, b] : [b, a];
+      const range = items.slice(lo, hi + 1).map((n) => n.id);
+      setSelectedIds(mods.ctrl ? Array.from(new Set([...selectedIds, ...range])) : range);
+    } else if (mods?.ctrl) {
+      setSelectedIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+      anchorId.current = id;
+    } else {
+      setSelectedIds([id]);
+      anchorId.current = id;
+    }
+  };
 
   const navigate = (id: string) => {
     setFolderId(id);
-    setSelectedId(null);
+    select(null);
   };
 
   const goToPath = async (path: string) => {
@@ -142,20 +166,23 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
 
   const runCommand = (cmd: MenuCommand) => {
     setMenu(null);
+    if (cmd === 'delete' && selectedNodes.length > 0) return setModal({ kind: 'delete', nodes: selectedNodes });
+    if (cmd === 'move' && selectedNodes.length > 0) return setModal({ kind: 'move', nodes: selectedNodes });
     if (!selected) return;
     if (cmd === 'open') void open(selected);
     else if (cmd === 'rename') setModal({ kind: 'rename', node: selected });
-    else if (cmd === 'move') setModal({ kind: 'move', node: selected });
-    else if (cmd === 'delete') setModal({ kind: 'delete', node: selected });
     else if (cmd === 'retry') metadataService.retry(selected.id);
     else setModal({ kind: 'properties', nodeId: selected.id });
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (!selected) return;
-    if (e.key === 'Enter') void open(selected);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      setSelectedIds(items.map((n) => n.id));
+    } else if (e.key === 'Delete' && selectedNodes.length > 0) setModal({ kind: 'delete', nodes: selectedNodes });
+    else if (!selected) return;
+    else if (e.key === 'Enter') void open(selected);
     else if (e.key === 'F2') setModal({ kind: 'rename', node: selected });
-    else if (e.key === 'Delete') setModal({ kind: 'delete', node: selected });
   };
 
   const createFolder = async (name: string) => {
@@ -169,14 +196,29 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
     check(await actions.renameNode({ nodeId: node.id, name }));
   };
 
-  const move = async (node: NodeRecord, destinationPath: string) => {
-    setModal(null);
-    check(await actions.moveNode({ nodeId: node.id, destinationPath }));
+  /** Run one action per node, then report the first few failures in a single message. */
+  const forEachNode = async (nodes: NodeRecord[], run: (node: NodeRecord) => Promise<Result<unknown>>) => {
+    const failures: string[] = [];
+    for (const node of nodes) {
+      const r = await run(node);
+      if (!r.ok) failures.push(nodes.length > 1 ? `${node.name}: ${r.error.message}` : r.error.message);
+    }
+    if (failures.length === 0) return;
+    const lines = failures.slice(0, 5);
+    if (failures.length > 5) lines.push(`...and ${failures.length - 5} more.`);
+    setModal({ kind: 'message', message: lines.join('\n') });
   };
 
-  const remove = async (node: NodeRecord) => {
+  const move = async (nodes: NodeRecord[], destinationPath: string) => {
     setModal(null);
-    if (check(await actions.deleteNode({ nodeId: node.id })) && node.id === selectedId) setSelectedId(null);
+    await forEachNode(nodes, (n) => actions.moveNode({ nodeId: n.id, destinationPath }));
+  };
+
+  const remove = async (nodes: NodeRecord[]) => {
+    setModal(null);
+    await forEachNode(nodes, (n) => actions.deleteNode({ nodeId: n.id }));
+    const gone = new Set(nodes.map((n) => n.id));
+    setSelectedIds((cur) => cur.filter((id) => !gone.has(id)));
   };
 
   const save = async (path: string, bytes: ArrayBuffer, mime: string, overwrite: boolean) => {
@@ -189,12 +231,15 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
     check(r);
   };
 
-  /** Organize the selected file, the files in the selected folder, or the files in the current folder. */
+  /** Organize the selected files, the files in the selected folder, or the files in the current folder. */
   const startOrganize = async () => {
     if (folderId === null || organizing) return;
     setOrganizing(true);
+    const selectedFiles = selectedNodes.filter((n) => n.kind === 'file');
     const r = await proposeOrganization(
-      selected?.kind === 'file' ? { fileIds: [selected.id] } : { folderId: selected?.kind === 'folder' ? selected.id : folderId },
+      selectedFiles.length > 0
+        ? { fileIds: selectedFiles.map((n) => n.id) }
+        : { folderId: selected?.kind === 'folder' ? selected.id : folderId },
     );
     setOrganizing(false);
     if (check(r)) setModal({ kind: 'organize', proposal: r.value });
@@ -287,8 +332,9 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
         ) : (
           <FileList
             items={items}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
+            selectedIds={selectedIds}
+            onSelect={select}
+            onSelectMany={setSelectedIds}
             onOpen={(n) => void open(n)}
             onContextMenu={(_n, x, y) => setMenu({ x, y })}
             onKeyDown={onKeyDown}
@@ -303,7 +349,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
         </p>
       </div>
 
-      {menu && <ContextMenu x={menu.x} y={menu.y} canRetry={selected?.meta.aiStatus === 'error'} onCommand={runCommand} onClose={() => setMenu(null)} />}
+      {menu && <ContextMenu x={menu.x} y={menu.y} canRetry={selected?.meta.aiStatus === 'error'} multi={selectedNodes.length > 1} onCommand={runCommand} onClose={() => setMenu(null)} />}
 
       {modal?.kind === 'message' && <MessageBox title="Explorer" message={modal.message} onClose={() => setModal(null)} />}
       {modal?.kind === 'newFolder' && (
@@ -313,13 +359,17 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
         <PromptDialog title="Rename" label="New name:" initialValue={modal.node.name} onSubmit={(n) => void rename(modal.node, n)} onCancel={() => setModal(null)} />
       )}
       {modal?.kind === 'move' && (
-        <PromptDialog title="Move to" label="Destination folder path:" initialValue="C:\" onSubmit={(p) => void move(modal.node, p)} onCancel={() => setModal(null)} />
+        <PromptDialog title="Move to" label="Destination folder path:" initialValue="C:\" onSubmit={(p) => void move(modal.nodes, p)} onCancel={() => setModal(null)} />
       )}
       {modal?.kind === 'delete' && (
         <ConfirmDialog
           title="Confirm Delete"
-          message={`Are you sure you want to move "${modal.node.name}"${modal.node.kind === 'folder' ? ' and everything in it' : ''} to the Recycle Bin?`}
-          onConfirm={() => void remove(modal.node)}
+          message={
+            modal.nodes.length === 1 && modal.nodes[0]
+              ? `Are you sure you want to move "${modal.nodes[0].name}"${modal.nodes[0].kind === 'folder' ? ' and everything in it' : ''} to the Recycle Bin?`
+              : `Are you sure you want to move these ${modal.nodes.length} items${modal.nodes.some((n) => n.kind === 'folder') ? ' (and everything in any folders)' : ''} to the Recycle Bin?`
+          }
+          onConfirm={() => void remove(modal.nodes)}
           onCancel={() => setModal(null)}
         />
       )}
