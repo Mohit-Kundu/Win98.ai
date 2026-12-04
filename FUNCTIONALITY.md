@@ -32,7 +32,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - New folder, rename (F2), move, delete (Delete key, with confirmation; moves to the Recycle Bin), properties, open (Enter or double-click).
 - Path bar: click a path segment to jump to that folder, or click the empty area to type a path and press Enter (Esc cancels).
 - Shows `C:\Program Files` as read-only. Deleting an application shortcut there shows "System Applications cannot be deleted".
-- Upload files from the host machine (PDF, TXT, MD, DOCX, PNG, JPG, JPEG), with an overwrite prompt.
+- Upload one or more files from the host machine (PDF, TXT, MD, DOCX, PNG, JPG, JPEG), with an overwrite prompt. With several files, errors are listed in one message, and only the first name conflict gets an overwrite prompt (the rest are skipped).
 - AI metadata for files (title, description, category), with "Retry analysis".
 - Search (keywords, file type and date phrases such as "yesterday" or "last week") over file names and AI metadata, including PDF text. It runs locally and makes no AI call.
 - "Organize with AI": proposes moves from names and metadata only (never file content). You can uncheck or edit rows before applying.

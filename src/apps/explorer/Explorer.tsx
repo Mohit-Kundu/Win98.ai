@@ -211,12 +211,42 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   };
 
   const onUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-    if (!file) return;
-    const v = validateUpload(file.name, file.size);
-    if (!v.ok) return fail(v.error);
-    await save(joinPath(folderPath, file.name), await file.arrayBuffer(), file.type || 'application/octet-stream', false);
+    const [first] = files;
+    if (!first) return;
+    if (files.length === 1) {
+      const file = first;
+      const v = validateUpload(file.name, file.size);
+      if (!v.ok) return fail(v.error);
+      await save(joinPath(folderPath, file.name), await file.arrayBuffer(), file.type || 'application/octet-stream', false);
+      return;
+    }
+    const problems: string[] = [];
+    const conflicts: { path: string; bytes: ArrayBuffer; mime: string; name: string }[] = [];
+    for (const file of files) {
+      const v = validateUpload(file.name, file.size);
+      if (!v.ok) {
+        problems.push(`${file.name}: ${v.error.message}`);
+        continue;
+      }
+      const path = joinPath(folderPath, file.name);
+      const bytes = await file.arrayBuffer();
+      const mime = file.type || 'application/octet-stream';
+      const r = await actions.saveFile({ path, bytes, mime, overwrite: false });
+      if (r.ok) continue;
+      if (r.error.code === 'CONFLICT_OVERWRITE') conflicts.push({ path, bytes, mime, name: path });
+      else problems.push(`${file.name}: ${r.error.message}`);
+    }
+    if (problems.length > 0) {
+      const lines = problems.slice(0, 5);
+      if (problems.length > 5) lines.push(`...and ${problems.length - 5} more.`);
+      if (conflicts.length > 0) lines.push(`${conflicts.length} file(s) already exist and were skipped.`);
+      setModal({ kind: 'message', message: lines.join('\n') });
+    } else if (conflicts[0]) {
+      // The overwrite dialog handles one file at a time; ask about the first, skip the rest.
+      setModal({ kind: 'overwrite', ...conflicts[0] });
+    }
   };
 
   return (
@@ -238,7 +268,8 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           ref={fileInput}
           type="file"
           hidden
-          aria-label="Upload file"
+          multiple
+          aria-label="Upload files"
           accept=".pdf,.txt,.md,.docx,.png,.jpg,.jpeg"
           onChange={(e) => void onUpload(e)}
         />

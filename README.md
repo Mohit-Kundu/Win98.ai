@@ -44,7 +44,7 @@ Browse and manage the virtual `C:\` drive.
 - Folder tree on the left, file list on the right, with Windows 98 icons.
 - Create folders, rename (F2), move, delete, open (Enter or double-click) and view properties.
 - Click any part of the path bar to jump there, or click empty space and type a path.
-- Upload PDF, TXT, MD, DOCX, PNG and JPG files from your computer (up to 20 MB).
+- Upload PDF, TXT, MD, DOCX, PNG and JPG files from your computer, several at a time (up to 20 MB each).
 - **Search** by keywords, file type and dates. Phrases like "yesterday" or "last week" work. It searches file names, AI-written summaries and PDF text.
 - **AI file summaries.** New files get an automatic title, description and category, with a retry option if analysis fails.
 - **Organize with AI.** Select files and get proposed folders. You can uncheck or edit each move before applying. Only names and summaries are used, never file contents.
