@@ -139,6 +139,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.explorer-row.cut {
+  opacity: 0.5;
+}
 .explorer-row.selected {
   background: #000080;
   color: #fff;
@@ -173,9 +176,12 @@
   padding: 3px 20px;
   cursor: default;
 }
-.explorer-menu button:hover {
+.explorer-menu button:hover:not(:disabled) {
   background: #000080;
   color: #fff;
+}
+.explorer-menu button:disabled {
+  color: grey;
 }
 
 .organize-table {

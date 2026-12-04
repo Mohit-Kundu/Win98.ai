@@ -80,6 +80,8 @@ export interface CoreActions {
   deleteNode(i: NodeInput): Promise<Result<{ removedIds: string[]; path: string; permanent?: boolean }>>;
   renameNode(i: RenameNodeInput): Promise<Result<NodeInfo>>;
   moveNode(i: MoveNodeInput): Promise<Result<NodeInfo>>;
+  /** Copies the item (and its contents) into the destination folder. A name clash gets a " - Copy" suffix. */
+  copyNode(i: Omit<MoveNodeInput, 'newName'>): Promise<Result<NodeInfo>>;
   /** Items in the Recycle Bin, newest first. */
   listRecycleBin(): Promise<Result<TrashEntry[]>>;
   /** Moves a Recycle Bin item back to where it came from, or to C:\Desktop when that is not possible. */

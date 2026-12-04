@@ -121,4 +121,24 @@ describe('VFS service', () => {
     expect(text(mustOk(await svc2.read(f.id)).bytes)).toBe('keep');
     expect((await svc2.list(ROOT_ID)).length).toBe(5);
   });
+  it('copies files and folders deeply, renaming on clash', async () => {
+    const docs = mustOk(await svc.resolve('\\My Documents'));
+    const pics = mustOk(await svc.resolve('\\My Pictures'));
+    const dir = mustOk(await svc.create({ parentId: docs.id, name: 'dir', kind: 'folder' }));
+    const f = mustOk(await svc.create({ parentId: dir.id, name: 'a.txt', kind: 'file', bytes: bytes('hi'), mime: 'text/plain' }));
+    const c1 = mustOk(await svc.copy(dir.id, pics.id));
+    expect(c1.name).toBe('dir');
+    expect(c1.id).not.toBe(dir.id);
+    const inner = (await svc.list(c1.id))[0]!;
+    expect(inner.id).not.toBe(f.id);
+    expect(text(mustOk(await svc.read(inner.id)).bytes)).toBe('hi');
+    const c2 = mustOk(await svc.copy(dir.id, docs.id));
+    expect(c2.name).toBe('dir - Copy');
+    expect(mustOk(await svc.copy(f.id, dir.id)).name).toBe('a - Copy.txt');
+    const bad = await svc.copy(dir.id, dir.id);
+    expect(!bad.ok && bad.error.code).toBe('INVALID_MOVE');
+    const bin = mustOk(await svc.resolve('\\Recycle Bin'));
+    const toBin = await svc.copy(f.id, bin.id);
+    expect(!toBin.ok && toBin.error.code).toBe('PROTECTED');
+  });
 });

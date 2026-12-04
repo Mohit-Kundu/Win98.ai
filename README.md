@@ -42,7 +42,7 @@ The desktop works without an AI key. To turn on Clippy and the other AI features
 Browse and manage the virtual `C:\` drive.
 
 - Folder tree on the left, file list on the right, with Windows 98 icons.
-- Create folders, rename (F2), move, delete, open (Enter or double-click) and view properties.
+- Create folders, rename (F2), cut, copy and paste (Ctrl+X, Ctrl+C, Ctrl+V or right-click), move, delete, open (Enter or double-click) and view properties.
 - Select several items with Ctrl+click, Shift+click, Ctrl+A or by dragging a box over them in the empty space, then move or delete them together.
 - Click any part of the path bar to jump there, or click empty space and type a path.
 - Upload PDF, TXT, MD, DOCX, PNG and JPG files from your computer, several at a time (up to 20 MB each).

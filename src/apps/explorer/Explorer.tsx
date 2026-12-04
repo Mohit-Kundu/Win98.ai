@@ -20,6 +20,7 @@ import { ConfirmDialog, MessageBox, PromptDialog } from '../../ui/dialogs';
 import { AddressBar } from './AddressBar';
 import { ContextMenu, type MenuCommand } from './ContextMenu';
 import { FileList, type SelectModifiers } from './FileList';
+import { getFileClipboard, setFileClipboard, useFileClipboard } from './clipboard';
 import { joinPath } from './fileTypes';
 import { OrganizeProposalDialog } from './OrganizeProposalDialog';
 import { FolderTree } from './FolderTree';
@@ -50,7 +51,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   const [folderPath, setFolderPath] = useState('C:\\');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const anchorId = useRef<string | null>(null);
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; background?: boolean } | null>(null);
   const [modal, setModal] = useState<Modal | null>(null);
   const [search, setSearch] = useState<{ hits: SearchHit[]; plan: SearchPlan } | null>(null);
   const [searching, setSearching] = useState(false);
@@ -58,6 +59,8 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   const [organizing, setOrganizing] = useState(false);
   const searchSeq = useRef(0);
 
+  const clipboard = useFileClipboard();
+  const cutIds = useMemo(() => (clipboard?.mode === 'cut' ? clipboard.nodes.map((n) => n.id) : []), [clipboard]);
   const allItems = useFolder(folderId);
   // The Recycle Bin folder opens only from its own window.
   const items = useMemo(() => allItems.filter((n) => n.system !== 'recycleBin'), [allItems]);
@@ -168,6 +171,8 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
     setMenu(null);
     if (cmd === 'delete' && selectedNodes.length > 0) return setModal({ kind: 'delete', nodes: selectedNodes });
     if (cmd === 'move' && selectedNodes.length > 0) return setModal({ kind: 'move', nodes: selectedNodes });
+    if (cmd === 'cut' || cmd === 'copy') return copyToClipboard(cmd);
+    if (cmd === 'paste') return void paste();
     if (!selected) return;
     if (cmd === 'open') void open(selected);
     else if (cmd === 'rename') setModal({ kind: 'rename', node: selected });
@@ -179,6 +184,11 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
       e.preventDefault();
       setSelectedIds(items.map((n) => n.id));
+    } else if ((e.ctrlKey || e.metaKey) && ['x', 'c', 'v'].includes(e.key.toLowerCase())) {
+      e.preventDefault();
+      const k = e.key.toLowerCase();
+      if (k === 'v') void paste();
+      else copyToClipboard(k === 'x' ? 'cut' : 'copy');
     } else if (e.key === 'Delete' && selectedNodes.length > 0) setModal({ kind: 'delete', nodes: selectedNodes });
     else if (!selected) return;
     else if (e.key === 'Enter') void open(selected);
@@ -212,6 +222,22 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
   const move = async (nodes: NodeRecord[], destinationPath: string) => {
     setModal(null);
     await forEachNode(nodes, (n) => actions.moveNode({ nodeId: n.id, destinationPath }));
+  };
+
+  const copyToClipboard = (mode: 'cut' | 'copy') => {
+    if (selectedNodes.length > 0) setFileClipboard({ mode, nodes: selectedNodes });
+  };
+
+  /** Paste into the current folder. Cut moves the items, Copy duplicates them. */
+  const paste = async () => {
+    const clip = getFileClipboard();
+    if (!clip || folderId === null) return;
+    await forEachNode(clip.nodes, (n) =>
+      clip.mode === 'cut'
+        ? actions.moveNode({ nodeId: n.id, destinationId: folderId })
+        : actions.copyNode({ nodeId: n.id, destinationId: folderId }),
+    );
+    if (clip.mode === 'cut') setFileClipboard(null);
   };
 
   const remove = async (nodes: NodeRecord[]) => {
@@ -333,10 +359,15 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           <FileList
             items={items}
             selectedIds={selectedIds}
+            cutIds={cutIds}
             onSelect={select}
             onSelectMany={setSelectedIds}
             onOpen={(n) => void open(n)}
             onContextMenu={(_n, x, y) => setMenu({ x, y })}
+            onBackgroundContextMenu={(x, y) => {
+              select(null);
+              setMenu({ x, y, background: true });
+            }}
             onKeyDown={onKeyDown}
           />
         )}
@@ -349,7 +380,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
         </p>
       </div>
 
-      {menu && <ContextMenu x={menu.x} y={menu.y} canRetry={selected?.meta.aiStatus === 'error'} multi={selectedNodes.length > 1} onCommand={runCommand} onClose={() => setMenu(null)} />}
+      {menu && <ContextMenu x={menu.x} y={menu.y} background={menu.background} canPaste={clipboard !== null} canRetry={selected?.meta.aiStatus === 'error'} multi={selectedNodes.length > 1} onCommand={runCommand} onClose={() => setMenu(null)} />}
 
       {modal?.kind === 'message' && <MessageBox title="Explorer" message={modal.message} onClose={() => setModal(null)} />}
       {modal?.kind === 'newFolder' && (

@@ -224,5 +224,15 @@ export function createCoreActions({ vfs, launch }: CoreDeps): CoreActions {
         const r = await vfs.move(t.value.id, dest.value.id, i.newName);
         return r.ok ? ok(await info(r.value)) : r;
       }),
+
+    copyNode: (i) =>
+      guard(async () => {
+        const t = await resolveTarget({ id: i?.nodeId, path: i?.path, cwd: i?.cwd });
+        if (!t.ok) return t;
+        const dest = await resolveTarget({ id: i.destinationId, path: i.destinationPath, cwd: i.cwd }, 'destination folder');
+        if (!dest.ok) return dest;
+        const r = await vfs.copy(t.value.id, dest.value.id);
+        return r.ok ? ok(await info(r.value)) : r;
+      }),
   };
 }

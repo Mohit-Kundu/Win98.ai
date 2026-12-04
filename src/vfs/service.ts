@@ -37,6 +37,11 @@ export interface VfsService {
   read(id: string): Promise<Result<{ node: NodeRecord; bytes: ArrayBuffer }>>;
   rename(id: string, name: string): Promise<Result<NodeRecord>>;
   move(id: string, newParentId: string, newName?: string): Promise<Result<NodeRecord>>;
+  /**
+   * Copies a node (with its contents) into a folder. A name clash gets a " - Copy" suffix.
+   * System nodes cannot be copied.
+   */
+  copy(id: string, newParentId: string): Promise<Result<NodeRecord>>;
   /** Permanently deletes a node and everything inside it. System nodes are refused. Prefer `trash`. */
   remove(id: string): Promise<Result<{ removedIds: string[] }>>;
   /** Moves a node (with its contents) into C:\Recycle Bin. `path` is where it was. */
@@ -371,6 +376,40 @@ export function createVfsService(db: VfsDb = getDb(), emitter: VfsEmitter = vfsE
         return ok(updated);
       });
       if (result.ok) emit('moved', result.value);
+      return result;
+    },
+
+    async copy(id, newParentId) {
+      const result = await tx<NodeRecord>(async () => {
+        const node = await db.nodes.get(id);
+        if (!node || node.parentId === null) return notFound('The item');
+        if (node.system) return err('PROTECTED', `"${node.name}" cannot be copied.`);
+        if (await inBin(node)) return notFound('The item');
+        const dest = await db.nodes.get(newParentId);
+        if (!dest) return notFound('The destination folder');
+        if (dest.kind !== 'folder') return err('INVALID_PATH', 'The destination is not a folder.');
+        if (dest.system || (await inOrIsBin(dest))) return err('PROTECTED', `Items cannot be copied into "${dest.name}".`);
+        let cur: NodeRecord | undefined = dest;
+        while (cur) {
+          if (cur.id === id) return err('INVALID_MOVE', 'An item cannot be copied into itself or one of its subfolders.');
+          cur = cur.parentId === null ? undefined : await db.nodes.get(cur.parentId);
+        }
+        const now = Date.now();
+        const cloneInto = async (src: NodeRecord, parentId: string, name: string): Promise<NodeRecord> => {
+          const copy: NodeRecord = { ...src, id: newId(), parentId, name, createdAt: now, modifiedAt: now, meta: { ...src.meta } };
+          await db.nodes.add(copy);
+          if (src.kind === 'file') {
+            const c = await db.contents.get(src.id);
+            await db.contents.put({ nodeId: copy.id, bytes: c?.bytes.slice(0) ?? new ArrayBuffer(0), mime: src.mime ?? 'application/octet-stream' });
+          } else {
+            for (const child of await db.nodes.where('parentId').equals(src.id).toArray()) await cloneInto(child, copy.id, child.name);
+          }
+          return copy;
+        };
+        const name = await freeName(newParentId, node.name, node.kind, (n) => (n === 1 ? '- Copy' : `- Copy (${n})`));
+        return ok(await cloneInto(node, newParentId, name));
+      });
+      if (result.ok) emit('created', result.value);
       return result;
     },
 

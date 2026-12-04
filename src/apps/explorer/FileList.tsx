@@ -7,9 +7,13 @@ export type SelectModifiers = { ctrl: boolean; shift: boolean };
 
 type Band = { x1: number; y1: number; x2: number; y2: number };
 
-export function FileList({ items, selectedIds, onSelect, onSelectMany, onOpen, onContextMenu, onKeyDown }: {
+export function FileList({ items, selectedIds, cutIds = [], onSelect, onSelectMany, onOpen, onContextMenu, onBackgroundContextMenu, onKeyDown }: {
   items: NodeRecord[];
   selectedIds: string[];
+  /** Items waiting to be moved by Paste; drawn dimmed. */
+  cutIds?: string[];
+  /** Right-click on empty space. */
+  onBackgroundContextMenu?: (x: number, y: number) => void;
   onSelect: (id: string | null, mods?: SelectModifiers) => void;
   /** Replace the whole selection (used by drag-selection). */
   onSelectMany: (ids: string[]) => void;
@@ -81,6 +85,10 @@ export function FileList({ items, selectedIds, onSelect, onSelectMany, onOpen, o
       tabIndex={0}
       onKeyDown={onKeyDown}
       onMouseDown={startBand}
+      onContextMenu={(e: MouseEvent) => {
+        e.preventDefault();
+        onBackgroundContextMenu?.(e.clientX, e.clientY);
+      }}
     >
       {band && (
         <div
@@ -101,7 +109,7 @@ export function FileList({ items, selectedIds, onSelect, onSelectMany, onOpen, o
           role="option"
           data-node-id={n.id}
           aria-selected={selectedIds.includes(n.id)}
-          className={`explorer-row${selectedIds.includes(n.id) ? ' selected' : ''}`}
+          className={`explorer-row${selectedIds.includes(n.id) ? ' selected' : ''}${cutIds.includes(n.id) ? ' cut' : ''}`}
           onMouseDown={(e: MouseEvent) => {
             e.stopPropagation();
             // Right-click on an already selected row keeps the whole selection for the context menu.
