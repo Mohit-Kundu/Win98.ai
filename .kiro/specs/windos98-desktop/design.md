@@ -62,7 +62,7 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
   vite.config.ts            # /api proxy -> http://localhost:8787 in dev
   vitest.config.ts
   playwright.config.ts
-  .env.example              # OPENROUTER_API_KEY, OPENROUTER_TEXT_MODEL, OPENROUTER_IMAGE_MODEL, MOCK_GEMINI
+  .env.example              # OPENROUTER_API_KEY, OPENROUTER_TEXT_MODEL, OPENROUTER_IMAGE_MODEL, MOCK_AI
   docs/                     # ADRs, DEPENDENCIES, PROGRESS, TECH_DEBT, INTERFACES, TOOLS, TEST_RESULTS
   shared/                   # code imported by both client and server
     api-contracts.ts        # Zod schemas for every /api request and response
@@ -86,7 +86,7 @@ Browser-only state: windows, Clippy history, undo stacks. Persisted state: VFS n
     index.ts                # Express app factory + listen
     routes/                 # chat.ts, generateImage.ts, metadata.ts, searchQuery.ts, organize.ts, textTransform.ts
     openrouter.ts           # OpenRouter client (real)
-    mockGemini.ts           # Mock_AI (scripted), selected by MOCK_GEMINI=1
+    mockGemini.ts           # Mock_AI (scripted), selected by MOCK_AI=1
   tests/
     unit/ integration/ fixtures/ (scripted tool-call scripts, stub.png)
   e2e/                      # Playwright specs 1-8
@@ -377,7 +377,7 @@ All endpoints: `POST`, JSON, 10 MB limit (`express.json({ limit: '10mb' })`, ove
 | `POST /api/organize` | `{ files: [{id,name,type,title?,description?,category?,tags?}], folders: string[] }` | `{ moves: [{ fileId, destination }] }` | Prefers existing folder paths. Client validates each destination. |
 | `POST /api/text-transform` | `{ mode: 'generate'|'rewrite'|'summarize'|'proofread'|'expand', text?: string, instruction?: string }` | `{ text: string }` (plain text or limited Markdown) | Client converts to sanitized HTML. |
 
-Mock_AI (`server/mockGemini.ts`): selected with `MOCK_GEMINI=1`. It exposes the same routes with deterministic output. For `/api/chat` it reads the last user message and the number of prior `functionResponse` turns and returns the next step from a script keyed by scenario (matching on the user text, for example `"Create a folder called AI Research in My Documents"`). A script is an array of steps: `{ calls: [{name,args}] }` or `{ text }`. Args may reference earlier results with `{{step1.fileId}}` placeholders resolved from the `functionResponse` in history, which exercises dependent calls with real values. `/api/generate-image` returns the bytes of `tests/fixtures/stub.png`. `/api/metadata` returns a deterministic title/description derived from the filename and keywords (for example "machine learning" → category "Technology/AI"). `/api/text-transform` returns deterministic transforms such as `"[rewritten] " + text`. The mock lives in `server/` but is excluded from the production start script and must not be reachable without `MOCK_GEMINI=1`. It replaces only the OpenRouter call layer. Express routes, Zod validation, size limits, and error mapping are the same code (so Req 15.1 AI_Proxy tests cover the real routes). Fault injection query flag `x-mock-fail: timeout|error|nokey` enables error-path tests.
+Mock_AI (`server/mockGemini.ts`): selected with `MOCK_AI=1`. It exposes the same routes with deterministic output. For `/api/chat` it reads the last user message and the number of prior `functionResponse` turns and returns the next step from a script keyed by scenario (matching on the user text, for example `"Create a folder called AI Research in My Documents"`). A script is an array of steps: `{ calls: [{name,args}] }` or `{ text }`. Args may reference earlier results with `{{step1.fileId}}` placeholders resolved from the `functionResponse` in history, which exercises dependent calls with real values. `/api/generate-image` returns the bytes of `tests/fixtures/stub.png`. `/api/metadata` returns a deterministic title/description derived from the filename and keywords (for example "machine learning" → category "Technology/AI"). `/api/text-transform` returns deterministic transforms such as `"[rewritten] " + text`. The mock lives in `server/` but is excluded from the production start script and must not be reachable without `MOCK_AI=1`. It replaces only the OpenRouter call layer. Express routes, Zod validation, size limits, and error mapping are the same code (so Req 15.1 AI_Proxy tests cover the real routes). Fault injection query flag `x-mock-fail: timeout|error|nokey` enables error-path tests.
 
 ### Browser/server execution architecture
 
@@ -725,7 +725,7 @@ For any provider snapshot and any set of other open windows, the context sent to
 - Property-based tests use fast-check inside Vitest, minimum 100 runs each. Tag format: `// Feature: windos98-desktop, Property N: <title>`.
 - Unit/example tests cover specific scenarios, error codes, and UI wiring (React Testing Library).
 - Integration tests: Express app with supertest and Mock_AI or a stubbed `openrouter.ts`; VFS with `fake-indexeddb`.
-- Playwright E2E tests run against `vite preview` or `vite dev` plus the Express server started with `MOCK_GEMINI=1`. They exercise real UI, real IndexedDB, real Orchestrator, and the real Express routes. Only the OpenRouter call layer is mocked.
+- Playwright E2E tests run against `vite preview` or `vite dev` plus the Express server started with `MOCK_AI=1`. They exercise real UI, real IndexedDB, real Orchestrator, and the real Express routes. Only the OpenRouter call layer is mocked.
 - Not PBT: UI rendering, layout, Clippy animation, Start menu, viewport checks (examples/E2E); Vite proxy and build config (smoke); documentation existence (smoke); scope exclusions (a lint/grep script checks for hardcoded AI strings and a `// placeholder` ban).
 
 ### Mock_AI and fixtures
@@ -809,5 +809,5 @@ Playwright specs: (1) paint-persistence, (2) wordpad-persistence, (3) cmd-shared
 10. **Concurrent edits.** A document open in WordPad can be changed by an AI tool. Decision: WordPad listens for VFS `updated` events; if it has no unsaved changes it reloads, otherwise it shows a conflict prompt (keep mine / take theirs).
 11. **Prompt injection through file contents.** Decision: tool results are data-only, the registry is the only execution surface, destructive tools always require confirmation, and no tool accepts raw code or URLs.
 12. **Mock fidelity.** Mock_AI scripts could drift from real behavior. Decision: scripts use real tool names and Zod-validated arguments, the optional real-provider test checks the contract, and the mock only replaces the OpenRouter call layer.
-13. **No placeholder/hardcoded AI (Req 16.5).** Decision: the mock lives only in `server/mockGemini.ts` behind `MOCK_GEMINI=1`. Production code paths never contain canned responses. A grep check runs in CI.
+13. **No placeholder/hardcoded AI (Req 16.5).** Decision: the mock lives only in `server/mockGemini.ts` behind `MOCK_AI=1`. Production code paths never contain canned responses. A grep check runs in CI.
 14. **Storage quota.** 20 MB uploads accumulate. Decision: surface `WRITE_FAILED` with a "storage full" message and call `navigator.storage.persist()` at startup.

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { freshDesktop } from './helpers';
 
-// E2E 4: AI file search (Requirement 15.7). Runs against the mock AI (MOCK_GEMINI=1).
+// E2E 4: AI file search (Requirement 15.7). Runs against the mock AI (MOCK_AI=1).
 
 interface StoredMeta {
   title?: string;

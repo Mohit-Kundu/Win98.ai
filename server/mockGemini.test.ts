@@ -89,10 +89,10 @@ describe('Mock AI', () => {
     }
   });
 
-  it('is selected only with MOCK_GEMINI=1 and never in production mode', async () => {
-    expect((await selectGeminiClient({ MOCK_GEMINI: '1' }, ['node', 'x'])).middleware).toHaveLength(1);
+  it('is selected only with MOCK_AI=1 and never in production mode', async () => {
+    expect((await selectGeminiClient({ MOCK_AI: '1' }, ['node', 'x'])).middleware).toHaveLength(1);
     expect((await selectGeminiClient({}, ['node', 'x'])).gemini).toBeNull();
-    expect((await selectGeminiClient({ MOCK_GEMINI: '1' }, ['node', 'x', '--production'])).gemini).toBeNull();
-    expect((await selectGeminiClient({ MOCK_GEMINI: '0' }, ['node', 'x'])).gemini).toBeNull();
+    expect((await selectGeminiClient({ MOCK_AI: '1' }, ['node', 'x', '--production'])).gemini).toBeNull();
+    expect((await selectGeminiClient({ MOCK_AI: '0' }, ['node', 'x'])).gemini).toBeNull();
   });
 });

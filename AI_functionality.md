@@ -319,7 +319,7 @@ These variables are server-only. Never expose them through `VITE_*`.
 | `OPENROUTER_IMAGE_MODEL` | `black-forest-labs/flux.2-klein-4b` | Image generation |
 | `OPENROUTER_IMAGE_API` | `images` | `images` or `chat` |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Override the endpoint |
-| `MOCK_GEMINI` | none | `1` uses the mock AI |
+| `MOCK_AI` | none | `1` uses the mock AI |
 | `PORT` | `8787` | Server port |
 | `LOG_LEVEL` | none | Terminal log detail |
 
@@ -327,7 +327,7 @@ With no key, the server starts, `/api/health` reports `ai: false`, and AI endpoi
 
 ## Mock AI
 
-Used when `MOCK_GEMINI=1`. It is blocked under `npm start` (the `--production` flag), and the module is only loaded by dynamic import, so production never loads it. Only the model call is replaced. Routes, validation, limits and error mapping are the real code.
+Used when `MOCK_AI=1`. It is blocked under `npm start` (the `--production` flag), and the module is only loaded by dynamic import, so production never loads it. Only the model call is replaced. Routes, validation, limits and error mapping are the real code.
 
 - **Chat scripts.** JSON files in `tests/fixtures/scripts/` (`create-folder`, `report-on-ai`, `rewrite`, `search-ml`). A script has a `name`, a `match` regular expression tested against the latest user message, and a list of `steps`. Each step is a set of tool calls or a text reply. The number of tool results already in the conversation selects the next step.
 - **Placeholders.** Arguments can use `{{match.N}}` for capture groups from the match, and `{{stepN.field}}` for fields from earlier tool results.

@@ -1,4 +1,4 @@
-﻿# Quick Start
+# Quick Start
 
 ## Requirements
 
@@ -46,7 +46,7 @@ macOS / Linux:
 OPENROUTER_API_KEY=your-key npm run server
 ```
 
-To try the AI offline with scripted replies, set `MOCK_GEMINI=1` the same way.
+To try the AI offline with scripted replies, set `MOCK_AI=1` the same way.
 
 ## Environment variables
 | Variable | Default | Purpose |
@@ -55,7 +55,7 @@ To try the AI offline with scripted replies, set `MOCK_GEMINI=1` the same way.
 | `OPENROUTER_TEXT_MODEL` | `deepseek/deepseek-v4-flash` | OpenRouter model for chat, search, metadata and text tasks. |
 | `OPENROUTER_IMAGE_MODEL` | `black-forest-labs/flux.2-klein-4b` | OpenRouter model for image generation. |
 | `OPENROUTER_IMAGE_API` | `images` | `images` calls OpenRouter's image endpoint (FLUX and other image-only models). `chat` uses chat completions with image output. |
-| `MOCK_GEMINI` | unset | Set to `1` to use the scripted mock AI (development and tests). Ignored by `npm start`. |
+| `MOCK_AI` | unset | Set to `1` to use the scripted mock AI (development and tests). Ignored by `npm start`. |
 | `PORT` | `8787` | Proxy server port. |
 | `LOG_LEVEL` | `info` | Terminal log level: `debug`, `info`, `warn`, `error` or `silent`. |
 | `APP_PASSWORD` | unset | When set, every page and API request needs HTTP Basic auth with this password. |

@@ -93,7 +93,7 @@ What WinDOS98.ai includes and what it does not. Status is based on `docs/PROGRES
 - Endpoints: `/api/health`, `/chat`, `/generate-image`, `/metadata`, `/organize`, `/text-transform`.
 - Request validation, 10 MB body limit, 30 second timeout, structured errors.
 - AI provider: OpenRouter.
-- Mock AI mode (`MOCK_GEMINI=1`) for offline demos and tests. Disabled in `npm start`.
+- Mock AI mode (`MOCK_AI=1`) for offline demos and tests. Disabled in `npm start`.
 - Single-process hosting: `npm start` serves the built desktop from `dist/` along with the API. Setting `APP_PASSWORD` (and optionally `APP_USERNAME`) protects every page and API request with HTTP Basic auth.
 - Terminal logging (`LOG_LEVEL`): request start, end and duration, AI latency and errors. The browser forwards orchestrator steps, tool results, VFS write errors and ErrorBoundary catches through `POST /api/log`, so they appear in the same terminal.
 

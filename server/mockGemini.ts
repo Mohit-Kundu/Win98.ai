@@ -20,7 +20,7 @@ import { GeminiError } from './geminiClient.js';
 import type { GeminiClient } from './geminiClient.js';
 
 /**
- * Mock AI: a deterministic AI client used only when MOCK_GEMINI=1 (see selectGeminiClient).
+ * Mock AI: a deterministic AI client used only when MOCK_AI=1 (see selectGeminiClient).
  * It replaces only the AI call layer. Express routes, validation, limits and error mapping are the real code.
  * Nothing here is imported in production: server/index.ts loads this module with a dynamic import.
  */

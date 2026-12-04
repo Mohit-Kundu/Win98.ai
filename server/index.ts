@@ -66,7 +66,7 @@ export function basicAuth(username: string, password: string): RequestHandler {
   };
 }
 
-/** App factory. The AI client is injected so tests and the mock AI (MOCK_GEMINI=1) can replace it. */
+/** App factory. The AI client is injected so tests and the mock AI (MOCK_AI=1) can replace it. */
 export function createApp(opts: AppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -107,7 +107,7 @@ export interface Selection {
 }
 
 /**
- * Chooses the provider. The mock AI is used only when MOCK_GEMINI=1 and the process was not started with
+ * Chooses the provider. The mock AI is used only when MOCK_AI=1 and the process was not started with
  * `--production` (the `npm start` script). The mock module is loaded with a dynamic import, so it is never
  * loaded otherwise.
  */
@@ -115,7 +115,7 @@ export async function selectGeminiClient(
   env: NodeJS.ProcessEnv = process.env,
   argv: string[] = process.argv,
 ): Promise<Selection> {
-  if (env.MOCK_GEMINI === '1' && !argv.includes('--production')) {
+  if (env.MOCK_AI === '1' && !argv.includes('--production')) {
     const mock = await import('./mockGemini.js');
     return { gemini: mock.createMockGeminiClient(), middleware: [mock.mockRequestMiddleware] };
   }
@@ -125,7 +125,7 @@ export async function selectGeminiClient(
 
 export async function startServer(port = Number(process.env.PORT) || DEFAULT_PORT) {
   const { gemini, middleware } = await selectGeminiClient();
-  const mocked = process.env.MOCK_GEMINI === '1' && gemini !== null && middleware.length > 0;
+  const mocked = process.env.MOCK_AI === '1' && gemini !== null && middleware.length > 0;
   const production = process.argv.includes('--production');
   const password = process.env.APP_PASSWORD || undefined;
   if (production && !password) log.warn('APP_PASSWORD is not set: the app is publicly accessible.');
@@ -138,7 +138,7 @@ export async function startServer(port = Number(process.env.PORT) || DEFAULT_POR
   });
   return app.listen(port, () => {
     log.info(
-      `AI proxy listening on http://localhost:${port} (AI ${gemini ? (mocked ? 'enabled: MOCK_GEMINI' : 'enabled: openrouter') : 'disabled: OPENROUTER_API_KEY not set'})`,
+      `AI proxy listening on http://localhost:${port} (AI ${gemini ? (mocked ? 'enabled: MOCK_AI' : 'enabled: openrouter') : 'disabled: OPENROUTER_API_KEY not set'})`,
     );
   });
 }

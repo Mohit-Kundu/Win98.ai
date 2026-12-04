@@ -9,7 +9,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, Zod)
 - [x] 1. Milestone 1: Project scaffold and desktop with window manager
   - [x] 1.1 Scaffold the project and tooling
     - Create single `package.json` with scripts dev, build, test, e2e, lint, and typecheck. Add Vite, React, TypeScript (strict), 98.css, react-rnd, Zustand, Dexie, Zod, Vitest, fast-check, fake-indexeddb, React Testing Library, Playwright, ESLint. Install later-milestone libraries (TipTap, Fabric.js, @xterm/xterm, pdfjs-dist, MiniSearch, chrono-node, DOMPurify, Express, supertest, @google/genai, clippyjs) in the task that first uses them and record each in `docs/DEPENDENCIES.md`
-    - Create `vite.config.ts` with `/api` proxy to `http://localhost:8787`, `vitest.config.ts`, `playwright.config.ts` (webServer config added in 13.2), server `.env.example` listing `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL=deepseek/deepseek-v4-flash`, `OPENROUTER_IMAGE_MODEL=black-forest-labs/flux.2-klein-4b`, and `MOCK_GEMINI`
+    - Create `vite.config.ts` with `/api` proxy to `http://localhost:8787`, `vitest.config.ts`, `playwright.config.ts` (webServer config added in 13.2), server `.env.example` listing `OPENROUTER_API_KEY`, `OPENROUTER_TEXT_MODEL=deepseek/deepseek-v4-flash`, `OPENROUTER_IMAGE_MODEL=black-forest-labs/flux.2-klein-4b`, and `MOCK_AI`
     - Create the folder layout from the design, `shared/errors.ts` (AppError, ErrorCode, Result), and ESLint `no-restricted-imports` rules enforcing the layering boundaries
     - Ensure the OPENROUTER_API_KEY is never referenced under `src/` or `VITE_*`
     - _Requirements: 9.2, 10.12, 10.15, 14.4_
@@ -191,10 +191,10 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, Zod)
     - _Requirements: 10.5, 10.11, 10.12, 10.13, 10.14, 10.15, 12.7_
 
   - [x] 7.3 Implement Mock_AI and fixtures
-    - Implement `server/mockGemini.ts` selected by `MOCK_GEMINI=1` replacing only the OpenRouter call layer; scripted `/api/chat` with `{{stepN.field}}` placeholders resolved from `functionResponse`, deterministic metadata, search-query, organize, text-transform, and `tests/fixtures/stub.png` for generate-image
+    - Implement `server/mockGemini.ts` selected by `MOCK_AI=1` replacing only the OpenRouter call layer; scripted `/api/chat` with `{{stepN.field}}` placeholders resolved from `functionResponse`, deterministic metadata, search-query, organize, text-transform, and `tests/fixtures/stub.png` for generate-image
     - Support the `x-mock-fail: timeout|error|nokey` header
     - Add scripts `tests/fixtures/scripts/` for create-folder, report-on-ai, search-ml, rewrite
-    - Ensure the mock is unreachable without `MOCK_GEMINI=1` and is excluded from the production start script
+    - Ensure the mock is unreachable without `MOCK_AI=1` and is excluded from the production start script
     - _Requirements: 15.2, 15.3_
 
   - [ ]* 7.4 Write property test for proxy validation and key secrecy
@@ -347,7 +347,7 @@ Greenfield TypeScript implementation (React, Vite, Zustand, Dexie, Express, Zod)
     - _Requirements: 1.11, 10.12, 16.1, 16.2, 16.3, 16.4, 16.5_
 
   - [x] 13.2 Set up the Playwright harness
-    - Configure `webServer` entries to start Vite and Express with `MOCK_GEMINI=1`, IndexedDB reset helper at test start, canvas drawing helpers using `page.mouse` and `toDataURL` pixel checks
+    - Configure `webServer` entries to start Vite and Express with `MOCK_AI=1`, IndexedDB reset helper at test start, canvas drawing helpers using `page.mouse` and `toDataURL` pixel checks
     - _Requirements: 15.2, 15.3_
 
   - [x] 13.3 E2E 1: Paint persistence

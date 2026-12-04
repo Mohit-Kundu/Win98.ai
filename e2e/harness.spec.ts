@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { canvasDataUrl, drawLine, expectCanvasDrawn, expectPixel, freshDesktop } from './helpers';
 
 test.describe('Playwright harness', () => {
-  test('Express runs with MOCK_GEMINI=1', async ({ request }) => {
+  test('Express runs with MOCK_AI=1', async ({ request }) => {
     const res = await request.get('http://localhost:8787/api/health');
     expect(await res.json()).toEqual({ ok: true, ai: true });
   });
