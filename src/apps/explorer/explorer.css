@@ -208,6 +208,10 @@
 .organize-table input[type='checkbox'] + label {
   min-width: 13px;
 }
+/* The label is empty, so 98.css's focus outline collapses into a dotted line. */
+.organize-table input[type='checkbox']:focus + label {
+  outline: none;
+}
 .organize-table input[type='text'] {
   width: 100%;
   box-sizing: border-box;
