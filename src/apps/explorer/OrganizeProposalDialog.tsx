@@ -36,7 +36,7 @@ export function OrganizeProposalDialog({
           <table className="organize-table">
             <thead>
               <tr>
-                <th aria-label="Move" />
+                <th className="organize-select">Selected</th>
                 <th>File</th>
                 <th>Move to</th>
               </tr>
@@ -44,8 +44,10 @@ export function OrganizeProposalDialog({
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.fileId}>
-                  <td>
-                    <input type="checkbox" aria-label={`Move ${r.name}`} checked={r.checked} onChange={(e) => update(i, { checked: e.target.checked })} />
+                  <td className="organize-select">
+                    {/* 98.css hides the native checkbox and draws the box on the label that follows it. */}
+                    <input id={`organize-move-${i}`} type="checkbox" checked={r.checked} onChange={(e) => update(i, { checked: e.target.checked })} />
+                    <label htmlFor={`organize-move-${i}`} aria-label={`Move ${r.name}`} />
                   </td>
                   <td title={`${r.from}\\${r.name}`}>{r.name}</td>
                   <td>

@@ -199,6 +199,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.organize-table .organize-select {
+  width: 1%;
+  white-space: nowrap;
+  padding: 2px 8px;
+  text-align: center;
+}
+.organize-table input[type='checkbox'] + label {
+  min-width: 13px;
+}
 .organize-table input[type='text'] {
   width: 100%;
   box-sizing: border-box;
