@@ -70,6 +70,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex: none;
+  white-space: nowrap;
 }
 .bin-btn-icon {
   flex: none;
@@ -79,7 +81,9 @@
 }
 .bin-toolbar > .bin-search {
   margin-left: auto;
-  width: 360px;
+  width: 260px;
+  min-width: 120px;
+  flex: 0 1 260px;
   height: 23px;
   box-sizing: border-box;
 }

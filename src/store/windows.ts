@@ -41,7 +41,7 @@ export interface WindowStore {
   resize(id: string, w: number, h: number, x?: number, y?: number): void;
 }
 
-const DEFAULT_SIZE = { width: 480, height: 320 };
+const DEFAULT_SIZE = { width: 720, height: 440 };
 const CASCADE_STEP = 24;
 const CASCADE_COUNT = 10;
 
