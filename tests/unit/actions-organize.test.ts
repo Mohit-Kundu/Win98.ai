@@ -43,12 +43,12 @@ beforeEach(async () => {
 
 describe('sanitizeDestination', () => {
   it('keeps folder paths under C:\\ and cleans names', () => {
-    expect(sanitizeDestination('C:\\My Documents\\Reports')).toEqual(['My Documents', 'Reports']);
+    expect(sanitizeDestination('C:\\Documents\\Reports')).toEqual(['Documents', 'Reports']);
     expect(sanitizeDestination('/Reports/2024')).toEqual(['Reports', '2024']);
     expect(sanitizeDestination('C:\\Bad*Name?\\ok.')).toEqual(['BadName', 'ok']);
   });
   it('rejects traversal, other drives, and empty paths', () => {
-    expect(sanitizeDestination('C:\\My Documents\\..\\..\\x')).toBeUndefined();
+    expect(sanitizeDestination('C:\\Documents\\..\\..\\x')).toBeUndefined();
     expect(sanitizeDestination('..\\x')).toBeUndefined();
     expect(sanitizeDestination('D:\\x')).toBeUndefined();
     expect(sanitizeDestination('C:\\')).toBeUndefined();
@@ -60,7 +60,7 @@ describe('placeTheme', () => {
   it('places bare names next to the file, keeps full paths, and does not nest a matching folder', () => {
     expect(placeTheme('Trips', 'C:\\Desktop')).toBe('C:\\Desktop\\Trips');
     expect(placeTheme('Trips', 'C:\\')).toBe('C:\\Trips');
-    expect(placeTheme('C:\\My Documents', 'C:\\Desktop')).toBe('C:\\My Documents');
+    expect(placeTheme('C:\\Documents', 'C:\\Desktop')).toBe('C:\\Documents');
     expect(placeTheme('Trips', 'C:\\Desktop\\trips')).toBe('C:\\Desktop\\trips');
   });
 });
@@ -73,7 +73,7 @@ describe('proposeOrganization', () => {
     expect(requests).toHaveLength(1);
     expect(requests[0]!.files[0]!.snippet).toBe('secret body');
     expect(requests[0]!.files[0]).toMatchObject({ id, name: 'ml.txt', type: 'txt', title: 'ML notes', category: 'Technology/AI' });
-    expect(requests[0]!.folders).toEqual(expect.arrayContaining(['C:\\Desktop', 'C:\\My Documents', 'C:\\My Pictures']));
+    expect(requests[0]!.folders).toEqual(expect.arrayContaining(['C:\\Desktop', 'C:\\Documents', 'C:\\Pictures']));
   });
 
   it('reuses existing folders case-insensitively and marks new ones', async () => {
@@ -83,37 +83,37 @@ describe('proposeOrganization', () => {
     reply = () =>
       ok({
         moves: [
-          { fileId: a, destination: 'c:\\my documents' },
-          { fileId: b, destination: 'C:\\MY DOCUMENTS\\Reports' },
-          { fileId: c, destination: 'C:\\My Documents\\reports' },
+          { fileId: a, destination: 'c:\\documents' },
+          { fileId: b, destination: 'C:\\DOCUMENTS\\Reports' },
+          { fileId: c, destination: 'C:\\Documents\\reports' },
         ],
       });
     const desktop = await vfs.resolve('C:\\Desktop');
     if (!desktop.ok) throw new Error('no desktop');
     const r = await svc.proposeOrganization({ folderId: desktop.value.id });
     expect(r.ok && r.value.moves.map((m) => [m.name, m.destination, m.newFolder])).toEqual([
-      ['a.txt', 'C:\\My Documents', false],
-      ['b.txt', 'C:\\My Documents\\Reports', true],
-      ['c.txt', 'C:\\My Documents\\Reports', true],
+      ['a.txt', 'C:\\Documents', false],
+      ['b.txt', 'C:\\Documents\\Reports', true],
+      ['c.txt', 'C:\\Documents\\Reports', true],
     ]);
   });
 
   it('drops traversal, unknown ids, duplicates, and no-op moves', async () => {
     const a = await file('C:\\Desktop\\a.txt');
     const b = await file('C:\\Desktop\\b.txt');
-    const c = await file('C:\\My Documents\\c.txt');
+    const c = await file('C:\\Documents\\c.txt');
     reply = () =>
       ok({
         moves: [
-          { fileId: a, destination: 'C:\\My Documents\\..\\..\\Windows' },
-          { fileId: 'nope', destination: 'C:\\My Documents' },
-          { fileId: b, destination: 'C:\\My Pictures' },
-          { fileId: b, destination: 'C:\\My Documents' },
-          { fileId: c, destination: 'c:\\my documents' },
+          { fileId: a, destination: 'C:\\Documents\\..\\..\\Windows' },
+          { fileId: 'nope', destination: 'C:\\Documents' },
+          { fileId: b, destination: 'C:\\Pictures' },
+          { fileId: b, destination: 'C:\\Documents' },
+          { fileId: c, destination: 'c:\\documents' },
         ],
       });
     const r = await svc.proposeOrganization({ fileIds: [a, b, c] });
-    expect(r.ok && r.value.moves.map((m) => [m.name, m.destination])).toEqual([['b.txt', 'C:\\My Pictures']]);
+    expect(r.ok && r.value.moves.map((m) => [m.name, m.destination])).toEqual([['b.txt', 'C:\\Pictures']]);
     expect(r.ok && [r.value.rejected, r.value.unchanged]).toEqual([3, 1]);
     // Proposing changes nothing.
     expect(await pathOf(b)).toBe('C:\\Desktop\\b.txt');
@@ -122,7 +122,7 @@ describe('proposeOrganization', () => {
   it('sends the shared folder as location, and none when files are in different folders', async () => {
     const a = await file('C:\\Desktop\\a.txt');
     const b = await file('C:\\Desktop\\b.txt');
-    const c = await file('C:\\My Documents\\c.txt');
+    const c = await file('C:\\Documents\\c.txt');
     await svc.proposeOrganization({ fileIds: [a, b] });
     await svc.proposeOrganization({ fileIds: [a, c] });
     expect(requests[0]!.location).toBe('C:\\Desktop');
@@ -152,14 +152,14 @@ describe('proposeOrganization', () => {
         moves: [
           { fileId: a, destination: 'Tax 2024' },
           { fileId: b, destination: 'tax 2024' },
-          { fileId: c, destination: 'C:\\My Documents' },
+          { fileId: c, destination: 'C:\\Documents' },
         ],
       });
     const r = await svc.proposeOrganization({ fileIds: [a, b, c] });
     expect(r.ok && r.value.moves.map((m) => [m.name, m.destination, m.newFolder])).toEqual([
       ['a.txt', 'C:\\Desktop\\Tax 2024', true],
       ['b.txt', 'C:\\Desktop\\Tax 2024', true],
-      ['c.txt', 'C:\\My Documents', false],
+      ['c.txt', 'C:\\Documents', false],
     ]);
   });
 
@@ -170,7 +170,7 @@ describe('proposeOrganization', () => {
       ok({
         moves: [
           { fileId: a, destination: 'Lonely' },
-          { fileId: b, destination: 'C:\\My Pictures' },
+          { fileId: b, destination: 'C:\\Pictures' },
         ],
       });
     const r = await svc.proposeOrganization({ fileIds: [a, b] });
@@ -190,19 +190,19 @@ describe('proposeOrganization', () => {
 describe('organizeFiles', () => {
   it('creates missing folders and moves files, keeping ids', async () => {
     const a = await file('C:\\Desktop\\a.txt');
-    const r = await svc.organizeFiles({ moves: [{ fileId: a, destinationPath: 'C:\\My Documents\\New\\Deep' }] });
-    expect(r.ok && r.value.moved.map((m) => m.to)).toEqual(['C:\\My Documents\\New\\Deep\\a.txt']);
-    expect(await pathOf(a)).toBe('C:\\My Documents\\New\\Deep\\a.txt');
+    const r = await svc.organizeFiles({ moves: [{ fileId: a, destinationPath: 'C:\\Documents\\New\\Deep' }] });
+    expect(r.ok && r.value.moved.map((m) => m.to)).toEqual(['C:\\Documents\\New\\Deep\\a.txt']);
+    expect(await pathOf(a)).toBe('C:\\Documents\\New\\Deep\\a.txt');
   });
 
   it('reports partial failures per move and still applies the others', async () => {
     const a = await file('C:\\Desktop\\a.txt');
     const b = await file('C:\\Desktop\\b.txt');
-    await file('C:\\My Pictures\\b.txt'); // name clash
+    await file('C:\\Pictures\\b.txt'); // name clash
     const r = await svc.organizeFiles({
       moves: [
-        { fileId: b, destinationPath: 'C:\\My Pictures' },
-        { fileId: a, destinationPath: 'C:\\My Documents' },
+        { fileId: b, destinationPath: 'C:\\Pictures' },
+        { fileId: a, destinationPath: 'C:\\Documents' },
         { fileId: a, destinationPath: 'C:\\..\\x' },
       ],
     });
@@ -234,14 +234,14 @@ describe('organize_files tool', () => {
     const tool = reg.get('organize_files')!;
     const args = tool.input.parse({
       moves: [
-        { path: 'C:\\Desktop\\a.txt', destinationPath: 'C:\\My Documents' },
-        { fileId: 'abc', destinationPath: 'C:\\My Pictures' },
+        { path: 'C:\\Desktop\\a.txt', destinationPath: 'C:\\Documents' },
+        { fileId: 'abc', destinationPath: 'C:\\Pictures' },
       ],
     });
     expect(isDestructive(tool, args)).toBe(true);
     const text = tool.describeForConfirm!(args);
-    expect(text).toContain('a.txt \u2192 C:\\My Documents');
-    expect(text).toContain('item abc \u2192 C:\\My Pictures');
+    expect(text).toContain('a.txt \u2192 C:\\Documents');
+    expect(text).toContain('item abc \u2192 C:\\Pictures');
   });
 
   it('requires a source for every move', () => {
@@ -254,13 +254,13 @@ describe('organize_files tool', () => {
     const a = await file('C:\\Desktop\\a.txt');
     const b = await file('C:\\Desktop\\b.txt');
     const tool = reg.get('organize_files')!;
-    const good = await tool.handler(tool.input.parse({ moves: [{ fileId: a, destinationPath: 'C:\\My Documents' }] }), ctx);
+    const good = await tool.handler(tool.input.parse({ moves: [{ fileId: a, destinationPath: 'C:\\Documents' }] }), ctx);
     expect(good.ok).toBe(true);
     const mixed = await tool.handler(
-      tool.input.parse({ moves: [{ fileId: b, destinationPath: 'C:\\My Pictures' }, { path: 'C:\\Desktop\\missing.txt', destinationPath: 'C:\\My Pictures' }] }),
+      tool.input.parse({ moves: [{ fileId: b, destinationPath: 'C:\\Pictures' }, { path: 'C:\\Desktop\\missing.txt', destinationPath: 'C:\\Pictures' }] }),
       ctx,
     );
     expect(!mixed.ok && mixed.error.code).toBe('WRITE_FAILED');
-    expect(await pathOf(b)).toBe('C:\\My Pictures\\b.txt');
+    expect(await pathOf(b)).toBe('C:\\Pictures\\b.txt');
   });
 });

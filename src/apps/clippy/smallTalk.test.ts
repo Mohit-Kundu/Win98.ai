@@ -45,7 +45,7 @@ describe('matchSmallTalk', () => {
       'ok create a folder',
       'help me write a report',
       'bye the way, list my files',
-      'Create a folder called AI Research in My Documents',
+      'Create a folder called AI Research in Documents',
       '',
       '   ',
       '!!!',
@@ -74,7 +74,7 @@ describe('matchSmallTalk', () => {
 
   it('capabilities reply includes example prompts', () => {
     const text = matchSmallTalk('what can you do')?.text ?? '';
-    expect(text).toContain('Create a folder called Projects in My Documents');
+    expect(text).toContain('Create a folder called Projects in Documents');
     expect(text).toContain('Find files about invoices');
   });
 

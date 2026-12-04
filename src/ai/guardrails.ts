@@ -41,7 +41,7 @@ function canonical(text: string): string {
 
 /** Words that tie a message to something the assistant can act on. */
 const DESKTOP_CUE =
-  /\b(files?|folders?|directory|directories|documents?|docs?|drawings?|pictures?|images?|photos?|paint|wordpad|explorer|cmd|command prompt|recycle bin|desktop|my documents|my pictures|clippy)\b|\.(wpd|txt|md|pdf|png|jpe?g|bmp)\b|\b[a-z]:\\/i;
+  /\b(files?|folders?|directory|directories|documents?|docs?|drawings?|pictures?|images?|photos?|paint|wordpad|explorer|cmd|command prompt|recycle bin|desktop|clippy)\b|\.(wpd|txt|md|pdf|png|jpe?g|bmp)\b|\b[a-z]:\\/i;
 
 /** Attempts to change the assistant's rules or read its instructions. Checked for every message. */
 const INJECTION_PATTERNS: RegExp[] = [

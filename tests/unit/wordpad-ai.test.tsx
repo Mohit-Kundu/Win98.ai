@@ -6,7 +6,7 @@ import { getWordPadHandle } from '../../src/apps/wordpad/handle';
 
 let n = 0;
 async function mkDoc(html: string) {
-  const r = await documentActions.createDocument({ path: `C:\\My Documents\\ai-${Date.now()}-${n++}.wpd`, contentHtml: html });
+  const r = await documentActions.createDocument({ path: `C:\\Documents\\ai-${Date.now()}-${n++}.wpd`, contentHtml: html });
   if (!r.ok) throw new Error(r.error.message);
   return r.value;
 }

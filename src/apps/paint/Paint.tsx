@@ -67,7 +67,7 @@ export const PALETTE = [
 const BRUSH_SIZES = [2, 4, 8, 12, 20];
 const DEFAULT_W = 640;
 const DEFAULT_H = 480;
-const DEFAULT_DIR = 'C:\\My Pictures\\';
+const DEFAULT_DIR = 'C:\\Pictures\\';
 
 interface Snapshot {
   json: string;

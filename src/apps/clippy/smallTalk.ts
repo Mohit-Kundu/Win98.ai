@@ -32,7 +32,7 @@ interface IntentDef {
 const CAPABILITIES = [
   "Here's what I can do:",
   '',
-  '- Files and folders: "Create a folder called Projects in My Documents"',
+  '- Files and folders: "Create a folder called Projects in Documents"',
   '- Documents: "Write a report on AI with a section on data centers"',
   '- Search: "Find files about invoices"',
   '- Pictures: "Draw a red house in Paint" or "Generate an image of a sunset"',

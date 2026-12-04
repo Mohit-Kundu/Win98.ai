@@ -3,11 +3,11 @@ import { err, ok, type Result } from '../../shared/errors';
 import type { CreateDrawingInput } from './documents';
 import { decodeBase64, sniffImage } from './png';
 
-export const DEFAULT_IMAGE_FOLDER = 'C:\\My Pictures';
+export const DEFAULT_IMAGE_FOLDER = 'C:\\Pictures';
 
 export interface GenerateImageInput {
   prompt: string;
-  /** Target PNG path. Defaults to a file in C:\My Pictures named after the prompt. */
+  /** Target PNG path. Defaults to a file in C:\Pictures named after the prompt. */
   path?: string;
   cwd?: string;
   aspect?: GenerateImageRequest['aspect'];

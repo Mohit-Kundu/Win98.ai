@@ -25,6 +25,7 @@ export type ExecuteCommand = (i: ExecuteCommandInput) => Promise<Result<ExecuteC
 const HELP_LINES = [
   'Supported commands:',
   '  DIR [path]     List the contents of a folder.',
+  '  LS [path]      Same as DIR.',
   '  CD [path]      Show or change the current folder. CD .. goes up one level.',
   '  MKDIR path     Create a folder.',
   '  DEL path       Move a file to the Recycle Bin.',
@@ -34,7 +35,7 @@ const HELP_LINES = [
   '  HELP           Show this list.',
   '  NL ON | NL OFF Turn natural-language mode on or off.',
   '  AI <text>      Ask the AI assistant to do something.',
-  'Quote paths that contain spaces, for example: cd "My Documents"',
+  'Quote paths that contain spaces, for example: cd "Documents"',
 ];
 
 const NL_NEEDS_AI = 'Natural-language mode needs the AI assistant, which is not connected to this window yet.';
@@ -142,7 +143,8 @@ export function createExecuteCommand(
           if (!r.ok) return done(cwd, [r.error.message]);
           return done(cwd, [`Restored to ${r.value.path}`]);
         }
-        case 'dir': {
+        case 'dir':
+        case 'ls': {
           const r = await core.listFolder({ path: path === '' ? cwd : path, cwd });
           if (!r.ok) {
             const shown = path === '' ? cwd : path;

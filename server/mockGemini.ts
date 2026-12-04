@@ -213,8 +213,8 @@ function mockOrganize(req: OrganizeRequest): OrganizeResponse {
     const t = f.type.toLowerCase();
     const wanted = (f.category ?? '').split('/').pop()?.toLowerCase();
     const existing = wanted ? req.folders.find((p) => leaf(p) === wanted) : undefined;
-    const fallback = ['png', 'jpg', 'jpeg'].includes(t) ? 'C:\\My Pictures' : 'C:\\My Documents';
-    const destination = existing ?? (f.category ? `C:\\My Documents\\${f.category.split('/').pop()}` : fallback);
+    const fallback = ['png', 'jpg', 'jpeg'].includes(t) ? 'C:\\Pictures' : 'C:\\Documents';
+    const destination = existing ?? (f.category ? `C:\\Documents\\${f.category.split('/').pop()}` : fallback);
     return { fileId: f.id, destination };
   });
   return { moves };

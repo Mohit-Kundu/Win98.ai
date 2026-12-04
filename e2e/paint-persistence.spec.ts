@@ -31,7 +31,7 @@ test('Paint: draw, save, reopen from Explorer, edit, save, refresh, edit persist
   const saveDialog = page.getByRole('dialog', { name: 'Save As' });
   await saveDialog.getByRole('textbox').fill('drawing.png');
   await saveDialog.getByRole('button', { name: /ok|save/i }).click();
-  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\My Pictures\\drawing.png');
+  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\Pictures\\drawing.png');
 
   // Close Paint.
   await page.locator('[data-testid^="window-"]').getByRole('button', { name: 'Close' }).first().click();
@@ -39,7 +39,7 @@ test('Paint: draw, save, reopen from Explorer, edit, save, refresh, edit persist
 
   // Find the file in Explorer.
   await page.locator('.desktop-icon', { hasText: 'File Explorer' }).dblclick();
-  await page.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'My Pictures', exact: true }).click();
+  await page.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'Pictures', exact: true }).click();
   const row = page.getByRole('option', { name: /drawing\.png/ });
   await expect(row).toBeVisible();
 
@@ -47,7 +47,7 @@ test('Paint: draw, save, reopen from Explorer, edit, save, refresh, edit persist
   await row.dblclick();
   await expect(paintUpper(page)).toBeVisible();
   await page.getByRole('dialog', { name: 'Paint' }).locator('.title-bar-text').click();
-  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\My Pictures\\drawing.png');
+  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\Pictures\\drawing.png');
   await expect.poll(() => paintCanvas(page).evaluate((c) => (c as HTMLCanvasElement).width)).toBe(640);
   await expect.poll(async () => {
     try {
@@ -66,12 +66,12 @@ test('Paint: draw, save, reopen from Explorer, edit, save, refresh, edit persist
   await expectPixel(paintCanvas(page), 150, 160, [0, 0, 255]);
   await expect(page.locator('.paint .status-bar-field')).toContainText('*');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\My Pictures\\drawing.png');
+  await expect(page.locator('.paint .status-bar-field')).toHaveText('C:\\Pictures\\drawing.png');
 
   // Refresh (no storage reset) and reopen via Explorer.
   await page.reload();
   await page.locator('.desktop-icon', { hasText: 'File Explorer' }).dblclick();
-  await page.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'My Pictures', exact: true }).click();
+  await page.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'Pictures', exact: true }).click();
   const rowAfter = page.getByRole('option', { name: /drawing\.png/ });
   await expect(rowAfter).toBeVisible();
   await rowAfter.dblclick();

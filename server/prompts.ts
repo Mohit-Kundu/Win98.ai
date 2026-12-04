@@ -124,7 +124,7 @@ export function organizePrompt(req: OrganizeRequest): string {
     'With 6 or more files, no theme may hold more than half of them.\n' +
     'Judge by "snippet", "title" and "category" first, then the file name. Many fields are missing, so use what is there.\n' +
     'Reuse an existing folder only if its name is a specific theme that matches the files. Then set that theme\'s "folder" to its full path. ' +
-    'Do not reuse general folders such as My Documents, My Pictures or Desktop.\n' +
+    'Do not reuse general folders such as Documents, Pictures or Desktop.\n' +
     (req.location ? `The files are in "${req.location}". Never use that folder or its name as a theme. New themes become folders inside it.\n` : '') +
     `Existing folders: ${JSON.stringify(req.folders)}\nFiles: ${JSON.stringify(req.files)}`
   );

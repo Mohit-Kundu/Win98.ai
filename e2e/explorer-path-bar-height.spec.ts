@@ -30,7 +30,7 @@ function measure(toolbar: Locator) {
   });
 }
 
-const FOLDERS: Array<string | null> = [null, 'My Documents', 'My Pictures']; // null = root C:\ (single segment)
+const FOLDERS: Array<string | null> = [null, 'Documents', 'Pictures']; // null = root C:\ (single segment)
 
 for (const folder of FOLDERS) {
   test(`path bar keeps height when entering edit mode (${folder ?? 'C:\\'})`, async ({ page }) => {
@@ -116,7 +116,7 @@ test.describe('path bar preservation', () => {
     console.log('display-mode bar:', JSON.stringify(s));
   });
 
-  for (const folder of ['My Documents', 'My Pictures']) {
+  for (const folder of ['Documents', 'Pictures']) {
     test(`segment click navigates without edit mode; empty click selects the path (${folder})`, async ({ page }) => {
       const explorer = await openExplorer(page);
       await explorer.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: folder, exact: true }).click();
@@ -148,16 +148,16 @@ test.describe('path bar preservation', () => {
     const display = explorer.getByLabel('Current folder');
     await display.click({ position: { x: 2, y: 2 } });
     const input = explorer.getByRole('textbox', { name: 'Address' });
-    await input.fill('C:\\My Documents');
+    await input.fill('C:\\Documents');
     await input.press('Enter');
     await expect(explorer.getByRole('textbox', { name: 'Address' })).toHaveCount(0);
-    await expect(display).toContainText('My Documents');
+    await expect(display).toContainText('Documents');
 
     await display.click({ position: { x: 2, y: 2 } });
     await explorer.getByRole('textbox', { name: 'Address' }).fill('C:\\Nope\\Missing');
     await explorer.getByRole('textbox', { name: 'Address' }).press('Enter');
     await expect(page.getByText(/Nope/).first()).toBeVisible();
-    await expect(display).toContainText('My Documents');
+    await expect(display).toContainText('Documents');
   });
 
   test('navigating through the path bar clears an active search (3.6)', async ({ page }) => {

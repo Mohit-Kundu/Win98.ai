@@ -25,18 +25,18 @@ beforeEach(async () => {
 
 describe('saveFile', () => {
   it('creates a new file by path, then refuses to overwrite without consent', async () => {
-    const first = val(await a.saveFile({ path: 'C:\\My Documents\\a b.txt', bytes: bytes('one'), mime: 'text/plain' }));
-    expect(first.path).toBe('C:\\My Documents\\a b.txt');
-    const clash = await a.saveFile({ path: 'C:\\My Documents\\A B.txt', bytes: bytes('two'), mime: 'text/plain' });
+    const first = val(await a.saveFile({ path: 'C:\\Documents\\a b.txt', bytes: bytes('one'), mime: 'text/plain' }));
+    expect(first.path).toBe('C:\\Documents\\a b.txt');
+    const clash = await a.saveFile({ path: 'C:\\Documents\\A B.txt', bytes: bytes('two'), mime: 'text/plain' });
     expect(clash).toMatchObject({ ok: false, error: { code: 'CONFLICT_OVERWRITE' } });
     expect(new TextDecoder().decode(val(await svc.read(first.fileId)).bytes)).toBe('one');
-    const over = val(await a.saveFile({ path: 'C:\\My Documents\\a b.txt', bytes: bytes('two'), mime: 'text/plain', overwrite: true }));
+    const over = val(await a.saveFile({ path: 'C:\\Documents\\a b.txt', bytes: bytes('two'), mime: 'text/plain', overwrite: true }));
     expect(over.fileId).toBe(first.fileId);
     expect(new TextDecoder().decode(val(await svc.read(first.fileId)).bytes)).toBe('two');
   });
 
   it('requires overwrite when saving by fileId and reports a missing parent', async () => {
-    const f = val(await a.saveFile({ path: '\\My Pictures\\p.png', bytes: bytes('x'), mime: 'image/png' }));
+    const f = val(await a.saveFile({ path: '\\Pictures\\p.png', bytes: bytes('x'), mime: 'image/png' }));
     expect(await a.saveFile({ fileId: f.fileId, bytes: bytes('y'), mime: 'image/png' })).toMatchObject({ ok: false, error: { code: 'CONFLICT_OVERWRITE' } });
     expect(await a.saveFile({ path: '\\Nope\\x.txt', bytes: bytes('y'), mime: 'text/plain' })).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
     expect(await a.saveFile({ fileId: 'bogus', bytes: bytes('y'), mime: 'text/plain', overwrite: true })).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
@@ -45,18 +45,18 @@ describe('saveFile', () => {
 
 describe('folder and node actions', () => {
   it('creates, lists, renames, moves, reads metadata, and deletes', async () => {
-    const folder = val(await a.createFolder({ path: '\\My Documents\\Projects' }));
-    expect(folder.path).toBe('C:\\My Documents\\Projects');
-    expect(await a.createFolder({ path: '\\My Documents\\projects' })).toMatchObject({ ok: false, error: { code: 'ALREADY_EXISTS' } });
+    const folder = val(await a.createFolder({ path: '\\Documents\\Projects' }));
+    expect(folder.path).toBe('C:\\Documents\\Projects');
+    expect(await a.createFolder({ path: '\\Documents\\projects' })).toMatchObject({ ok: false, error: { code: 'ALREADY_EXISTS' } });
     const sub = val(await a.createFolder({ parentId: folder.node.id, name: 'Sub' }));
 
-    const listed = val(await a.listFolder({ path: '\\My Documents' }));
+    const listed = val(await a.listFolder({ path: '\\Documents' }));
     expect(listed.items.map((x) => x.name)).toEqual(['Projects']);
-    expect(val(await a.listFolder({ path: 'Projects', cwd: '\\My Documents' })).items.map((x) => x.name)).toEqual(['Sub']);
+    expect(val(await a.listFolder({ path: 'Projects', cwd: '\\Documents' })).items.map((x) => x.name)).toEqual(['Sub']);
 
     const renamed = val(await a.renameNode({ nodeId: sub.node.id, name: 'Renamed' }));
     expect(renamed.node.id).toBe(sub.node.id);
-    const moved = val(await a.moveNode({ path: '\\My Documents\\Projects\\Renamed', destinationPath: '\\Desktop' }));
+    const moved = val(await a.moveNode({ path: '\\Documents\\Projects\\Renamed', destinationPath: '\\Desktop' }));
     expect(moved.path).toBe('C:\\Desktop\\Renamed');
     expect(await a.moveNode({ nodeId: folder.node.id, destinationId: moved.node.id })).toMatchObject({ ok: true });
 
@@ -90,12 +90,12 @@ describe('openApplication / openFile', () => {
   });
 
   it('opens files in the mapped app with the node id, and folders in explorer', async () => {
-    const f = val(await a.saveFile({ path: '\\My Documents\\n.TXT', bytes: bytes('t'), mime: 'text/plain' }));
+    const f = val(await a.saveFile({ path: '\\Documents\\n.TXT', bytes: bytes('t'), mime: 'text/plain' }));
     expect(val(await a.openFile({ fileId: f.fileId }))).toEqual({ windowId: 'win-wordpad', appId: 'wordpad' });
     expect(launch).toHaveBeenLastCalledWith('wordpad', { fileId: f.fileId });
 
-    const folder = val(await svc.resolve('\\My Documents'));
-    expect(val(await a.openFile({ path: '\\My Documents' })).appId).toBe('explorer');
+    const folder = val(await svc.resolve('\\Documents'));
+    expect(val(await a.openFile({ path: '\\Documents' })).appId).toBe('explorer');
     expect(launch).toHaveBeenLastCalledWith('explorer', { folderId: folder.id });
   });
 

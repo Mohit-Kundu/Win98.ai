@@ -26,7 +26,7 @@ function storedFolderExists(page: Page, name: string): Promise<boolean> {
           req.onsuccess = () => {
             db.close();
             const nodes = req.result as Array<{ id: string; parentId: string | null; name: string; kind: string }>;
-            const docs = nodes.find((x) => x.name === 'My Documents' && x.kind === 'folder');
+            const docs = nodes.find((x) => x.name === 'Documents' && x.kind === 'folder');
             resolve(nodes.some((x) => x.name === n && x.kind === 'folder' && !!docs && x.parentId === docs.id));
           };
         };
@@ -36,14 +36,14 @@ function storedFolderExists(page: Page, name: string): Promise<boolean> {
 }
 
 test.describe('E2E 7: Clippy folder creation', () => {
-  test('creates AI Research in My Documents, shows it in Explorer and lets CMD cd into it', async ({ page }) => {
+  test('creates AI Research in Documents, shows it in Explorer and lets CMD cd into it', async ({ page }) => {
     await freshDesktop(page);
 
     // Ask Clippy.
     const chat = page.getByTestId('clippy-chat');
     if (!(await chat.isVisible())) await page.getByTestId('clippy-agent').click();
     await expect(chat).toBeVisible();
-    await page.getByTestId('clippy-input').fill('Create a folder called AI Research in My Documents');
+    await page.getByTestId('clippy-input').fill('Create a folder called AI Research in Documents');
     await page.getByTestId('clippy-send').click();
 
     // The tool step succeeded and Clippy reports back.
@@ -55,9 +55,9 @@ test.describe('E2E 7: Clippy folder creation', () => {
     // The folder exists in the VFS.
     await expect.poll(() => storedFolderExists(page, 'AI Research')).toBe(true);
 
-    // It appears in Explorer under My Documents.
+    // It appears in Explorer under Documents.
     const explorer = await openApp(page, 'File Explorer');
-    await explorer.getByRole('option', { name: /My Documents/ }).dblclick();
+    await explorer.getByRole('option', { name: /Documents/ }).dblclick();
     await expect(explorer.getByRole('option', { name: /AI Research/ })).toBeVisible();
 
     // cd works in CMD.
@@ -65,8 +65,8 @@ test.describe('E2E 7: Clippy folder creation', () => {
     const term = cmd.locator('.xterm');
     await expect(term).toContainText('C:\\>');
     await term.click();
-    await page.keyboard.type('cd "C:\\My Documents\\AI Research"');
+    await page.keyboard.type('cd "C:\\Documents\\AI Research"');
     await page.keyboard.press('Enter');
-    await expect(term).toContainText('C:\\My Documents\\AI Research>');
+    await expect(term).toContainText('C:\\Documents\\AI Research>');
   });
 });

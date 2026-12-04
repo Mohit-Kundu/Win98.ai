@@ -31,7 +31,7 @@ test.describe('E2E: Clippy Small talk replies', () => {
     await expect(chat.getByTestId('clippy-running')).toHaveCount(0);
     await expect(chat.getByTestId('clippy-report')).toHaveCount(0);
     await expect(replies.nth(1)).toContainText('Clippy');
-    await expect(replies.nth(2)).toContainText('Create a folder called Projects in My Documents');
+    await expect(replies.nth(2)).toContainText('Create a folder called Projects in Documents');
     expect(chatCalls).toBe(0);
   });
 });

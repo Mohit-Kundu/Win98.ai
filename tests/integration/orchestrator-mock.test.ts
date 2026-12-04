@@ -67,19 +67,19 @@ beforeEach(async () => {
 describe('orchestrator with mock AI scripts', () => {
   it('create-folder: creates the folder through the real tool', async () => {
     const r = await runOrchestrator(
-      { userText: 'Create a folder called AI Research in My Documents', confirm: async () => true },
+      { userText: 'Create a folder called AI Research in Documents', confirm: async () => true },
       deps,
     );
     expect(r.stoppedBy).toBe('model_done');
     expect(r.steps.map((s) => [s.tool, s.status])).toEqual([['create_folder', 'ok']]);
     expect(r.finalText).toContain('AI Research');
-    expect(r.report).toContain('C:\\My Documents\\AI Research');
-    const found = await svc.resolve('C:\\My Documents\\AI Research');
+    expect(r.report).toContain('C:\\Documents\\AI Research');
+    const found = await svc.resolve('C:\\Documents\\AI Research');
     expect(found.ok && found.value.kind).toBe('folder');
   });
 
   it('search-ml: search_files hits feed the dependent open_file call', async () => {
-    const doc = await deps.actions!.createDocument({ path: 'C:\\My Documents\\ml-intro.wpd', contentHtml: '<p>An intro to machine learning.</p>' });
+    const doc = await deps.actions!.createDocument({ path: 'C:\\Documents\\ml-intro.wpd', contentHtml: '<p>An intro to machine learning.</p>' });
     expect(doc.ok).toBe(true);
     const r = await runOrchestrator({ userText: 'Find the document about machine learning', confirm: async () => true }, deps);
     expect(r.stoppedBy).toBe('model_done');
@@ -104,8 +104,8 @@ describe('orchestrator with mock AI scripts', () => {
       ['open_file', 'ok'],
     ]);
 
-    const doc = await svc.resolve('C:\\My Documents\\Report on AI.wpd');
-    const img = await svc.resolve('C:\\My Pictures\\data-center.png');
+    const doc = await svc.resolve('C:\\Documents\\Report on AI.wpd');
+    const img = await svc.resolve('C:\\Pictures\\data-center.png');
     expect(doc.ok && img.ok).toBe(true);
     if (!doc.ok || !img.ok) return;
 
@@ -121,21 +121,21 @@ describe('orchestrator with mock AI scripts', () => {
     expect(png.ok && Buffer.from(png.value.bytes).equals(fs.readFileSync(DEFAULT_STUB_PNG))).toBe(true);
 
     expect(opened.at(-1)?.appId).toBe('wordpad');
-    expect(r.finalText).toContain('C:\\My Documents\\Report on AI.wpd');
+    expect(r.finalText).toContain('C:\\Documents\\Report on AI.wpd');
     expect(r.report).toContain('Completed (4)');
   });
 
   it('rewrite: asks for confirmation before the destructive replace and keeps the document when declined', async () => {
-    const created = await deps.actions!.createDocument({ path: 'C:\\My Documents\\note.wpd', contentHtml: '<p>Original text.</p>' });
+    const created = await deps.actions!.createDocument({ path: 'C:\\Documents\\note.wpd', contentHtml: '<p>Original text.</p>' });
     expect(created.ok).toBe(true);
     const asked: string[] = [];
     const r = await runOrchestrator(
-      { userText: 'Rewrite "C:\\My Documents\\note.wpd"', confirm: async (q) => (asked.push(q.tool), false) },
+      { userText: 'Rewrite "C:\\Documents\\note.wpd"', confirm: async (q) => (asked.push(q.tool), false) },
       deps,
     );
     expect(asked).toEqual(['update_document']);
     expect(r.steps.map((s) => s.status)).toEqual(['ok', 'declined']);
-    const read = await deps.actions!.readDocument({ path: 'C:\\My Documents\\note.wpd' });
+    const read = await deps.actions!.readDocument({ path: 'C:\\Documents\\note.wpd' });
     expect(read.ok && read.value.text).toContain('Original text.');
     expect(r.report).toContain('Declined');
   });

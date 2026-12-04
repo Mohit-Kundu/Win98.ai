@@ -73,7 +73,7 @@ describe('api-contracts', () => {
 
   it('organize request and response', () => {
     expect(
-      OrganizeRequestSchema.safeParse({ files: [{ id: '1', name: 'a.txt', type: 'txt' }], folders: ['C:\\My Documents'] }).success,
+      OrganizeRequestSchema.safeParse({ files: [{ id: '1', name: 'a.txt', type: 'txt' }], folders: ['C:\\Documents'] }).success,
     ).toBe(true);
     expect(OrganizeRequestSchema.safeParse({ files: [], folders: [] }).success).toBe(false);
     expect(OrganizeResponseSchema.safeParse({ moves: [{ fileId: '1', destination: 'C:\\x' }] }).success).toBe(true);

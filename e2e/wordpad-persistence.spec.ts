@@ -13,8 +13,8 @@ async function launch(page: Page, title: string): Promise<void> {
 async function openFromExplorer(page: Page): Promise<void> {
   await launch(page, 'File Explorer');
   const explorer = page.locator('[data-testid^="window-"]').filter({ has: page.getByRole('tree', { name: 'Folders' }) });
-  await explorer.getByRole('button', { name: 'My Documents', exact: true }).click();
-  await expect(explorer.getByLabel('Current folder')).toContainText('My Documents');
+  await explorer.getByRole('button', { name: 'Documents', exact: true }).click();
+  await expect(explorer.getByLabel('Current folder')).toContainText('Documents');
   await explorer.getByRole('option', { name: new RegExp(FILE_NAME.replace('.', '\\.')) }).dblclick();
 }
 
@@ -65,7 +65,7 @@ test('WordPad headings, bold, and bullets persist through save, Explorer reopen,
   await wp.getByRole('menuitem', { name: 'File' }).or(wp.getByRole('button', { name: 'File', exact: true })).first().click();
   await wp.getByRole('menuitem', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Save As' });
-  await dialog.getByLabel('File name:').fill(`C:\\My Documents\\${FILE_NAME}`);
+  await dialog.getByLabel('File name:').fill(`C:\\Documents\\${FILE_NAME}`);
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(wp.getByRole('status')).toContainText(FILE_NAME);
   await expect(wp.getByRole('status')).not.toContainText('*');

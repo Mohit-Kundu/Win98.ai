@@ -63,22 +63,22 @@ describe('format', () => {
 
 describe('document actions', () => {
   it('creates a document, enforces the overwrite policy, and emits on the bus', async () => {
-    const c = val(await docs.createDocument({ path: 'C:\\My Documents\\Report', contentHtml: '<h1>A</h1><p>x</p>' }));
-    expect(c.path).toBe('C:\\My Documents\\Report.wpd');
+    const c = val(await docs.createDocument({ path: 'C:\\Documents\\Report', contentHtml: '<h1>A</h1><p>x</p>' }));
+    expect(c.path).toBe('C:\\Documents\\Report.wpd');
     expect(events).toHaveLength(1);
     expect(await docs.createDocument({ path: c.path, contentHtml: '<p>y</p>' })).toMatchObject({ ok: false, error: { code: 'CONFLICT_OVERWRITE' } });
     val(await docs.createDocument({ path: c.path, contentHtml: '<p>y</p>', overwrite: true }));
     expect(tiptapToPlainText(await readDoc(c.fileId))).toBe('y');
-    expect(await docs.createDocument({ path: 'C:\\My Documents\\a.txt' })).toMatchObject({ ok: false, error: { code: 'UNSUPPORTED_TYPE' } });
+    expect(await docs.createDocument({ path: 'C:\\Documents\\a.txt' })).toMatchObject({ ok: false, error: { code: 'UNSUPPORTED_TYPE' } });
   });
 
   it('sanitizes AI HTML on create', async () => {
-    const c = val(await docs.createDocument({ path: 'C:\\My Documents\\s.wpd', contentHtml: '<p>hi<script>alert(1)</script></p>' }));
+    const c = val(await docs.createDocument({ path: 'C:\\Documents\\s.wpd', contentHtml: '<p>hi<script>alert(1)</script></p>' }));
     expect(JSON.stringify(await readDoc(c.fileId))).not.toMatch(/script|alert/);
   });
 
   it('updates by replace, append, section, and selection', async () => {
-    const c = val(await docs.createDocument({ path: 'C:\\My Documents\\u.wpd', contentHtml: '<h1>One</h1><p>aaa</p><h1>Two</h1><p>bbb</p>' }));
+    const c = val(await docs.createDocument({ path: 'C:\\Documents\\u.wpd', contentHtml: '<h1>One</h1><p>aaa</p><h1>Two</h1><p>bbb</p>' }));
     val(await docs.updateDocument({ fileId: c.fileId, mode: 'append', contentHtml: '<p>ccc</p>' }));
     expect(tiptapToPlainText(await readDoc(c.fileId))).toBe('One\naaa\nTwo\nbbb\nccc');
     val(await docs.updateDocument({ fileId: c.fileId, mode: 'replaceSection', section: 'one', contentHtml: '<p>new</p>' }));
@@ -93,8 +93,8 @@ describe('document actions', () => {
   });
 
   it('inserts an image after a heading, at the end, and at a position, storing only the vfsId', async () => {
-    const d = val(await docs.createDocument({ path: 'C:\\My Documents\\r.wpd', contentHtml: '<h2>Applications</h2><p>a</p><h2>Data Centers</h2><p>dc</p>' }));
-    const img = val(await docs.createDrawing({ path: 'C:\\My Pictures\\data-center.png', imageBase64: b64(PNG_BYTES) }));
+    const d = val(await docs.createDocument({ path: 'C:\\Documents\\r.wpd', contentHtml: '<h2>Applications</h2><p>a</p><h2>Data Centers</h2><p>dc</p>' }));
+    const img = val(await docs.createDrawing({ path: 'C:\\Pictures\\data-center.png', imageBase64: b64(PNG_BYTES) }));
     val(await docs.insertImageIntoDocument({ documentId: d.fileId, imageId: img.fileId, position: { afterHeading: 'Data Centers' }, alt: 'Data center' }));
     const doc = await readDoc(d.fileId);
     expect(doc.content?.map((x) => x.type)).toEqual(['heading', 'paragraph', 'heading', 'image', 'paragraph']);
@@ -112,17 +112,17 @@ describe('document actions', () => {
 
 describe('drawing actions', () => {
   it('creates a blank PNG and a PNG from base64, with overwrite policy', async () => {
-    const blank = val(await docs.createDrawing({ path: 'C:\\My Pictures\\blank', width: 8, height: 4 }));
-    expect(blank.path).toBe('C:\\My Pictures\\blank.png');
+    const blank = val(await docs.createDrawing({ path: 'C:\\Pictures\\blank', width: 8, height: 4 }));
+    expect(blank.path).toBe('C:\\Pictures\\blank.png');
     const bytes = new Uint8Array(val(await svc.read(blank.fileId)).bytes);
     expect([...bytes.slice(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
     expect(await docs.createDrawing({ path: blank.path })).toMatchObject({ ok: false, error: { code: 'CONFLICT_OVERWRITE' } });
-    expect(await docs.createDrawing({ path: 'C:\\My Pictures\\x.png', imageBase64: 'bm90IGEgcG5n' })).toMatchObject({ ok: false, error: { code: 'UNSUPPORTED_TYPE' } });
-    expect(await docs.createDrawing({ path: 'C:\\My Pictures\\y.png', width: 0, height: 5 })).toMatchObject({ ok: false, error: { code: 'VALIDATION' } });
+    expect(await docs.createDrawing({ path: 'C:\\Pictures\\x.png', imageBase64: 'bm90IGEgcG5n' })).toMatchObject({ ok: false, error: { code: 'UNSUPPORTED_TYPE' } });
+    expect(await docs.createDrawing({ path: 'C:\\Pictures\\y.png', width: 0, height: 5 })).toMatchObject({ ok: false, error: { code: 'VALIDATION' } });
   });
 
   it('updates a drawing in place', async () => {
-    const d = val(await docs.createDrawing({ path: 'C:\\My Pictures\\d.png', imageBase64: 'data:image/png;base64,' + b64(PNG_BYTES) }));
+    const d = val(await docs.createDrawing({ path: 'C:\\Pictures\\d.png', imageBase64: 'data:image/png;base64,' + b64(PNG_BYTES) }));
     const next = new Uint8Array([...PNG_BYTES, 9, 9]);
     expect(val(await docs.updateDrawing({ fileId: d.fileId, imageBase64: b64(next) })).fileId).toBe(d.fileId);
     expect(new Uint8Array(val(await svc.read(d.fileId)).bytes)).toEqual(next);

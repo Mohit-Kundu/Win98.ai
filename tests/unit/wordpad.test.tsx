@@ -14,7 +14,7 @@ import { getWordPadHandle } from '../../src/apps/wordpad/handle';
 
 const enc = (s: string) => new TextEncoder().encode(s).buffer as ArrayBuffer;
 let n = 0;
-const uniq = (ext: string) => `C:\\My Documents\\wp-${Date.now()}-${n++}.${ext}`;
+const uniq = (ext: string) => `C:\\Documents\\wp-${Date.now()}-${n++}.${ext}`;
 
 async function mkDoc(html: string) {
   const r = await documentActions.createDocument({ path: uniq('wpd'), contentHtml: html });

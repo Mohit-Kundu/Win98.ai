@@ -190,7 +190,7 @@ After a successful step, tools that change stored data play Save. Other tools pl
 
 ### Images and drawings
 
-- **`generate_image`**: generates a PNG from a prompt (up to 2,000 characters). Optional `path` (default in `C:\My Pictures`), `aspect` (`1:1`, `4:3`, `16:9`), `overwrite`. Returns only the file id and path. The image bytes never go back to the model.
+- **`generate_image`**: generates a PNG from a prompt (up to 2,000 characters). Optional `path` (default in `C:\Pictures`), `aspect` (`1:1`, `4:3`, `16:9`), `overwrite`. Returns only the file id and path. The image bytes never go back to the model.
 - **`create_drawing`**: creates a blank PNG. Arguments: `path`, optional `width` and `height` (1 to 2048), `overwrite`.
 - **`update_drawing`**: replaces the pixels of a PNG or JPG with base64 data in the same format. Offered only while Paint is active. Always asks first.
 

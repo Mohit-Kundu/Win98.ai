@@ -1,4 +1,4 @@
-/** Prompt text for a working directory, e.g. `C:\>` or `C:\My Documents>`. */
+/** Prompt text for a working directory, e.g. `C:\>` or `C:\Documents>`. */
 export function formatPrompt(cwd: string): string {
   return `${cwd}>`;
 }

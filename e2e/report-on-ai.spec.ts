@@ -97,8 +97,8 @@ test.describe('E2E 8: Report on AI demo', () => {
       await expect(steps.nth(i)).toContainText(tool);
       await expect(steps.nth(i)).toHaveAttribute('data-status', 'ok');
     }
-    await expect(reply).toContainText(`C:\\My Documents\\${DOC}`);
-    await expect(reply).toContainText(`C:\\My Pictures\\${IMG}`);
+    await expect(reply).toContainText(`C:\\Documents\\${DOC}`);
+    await expect(reply).toContainText(`C:\\Pictures\\${IMG}`);
     await expect(reply).toContainText('open in WordPad');
 
     // The document is open in WordPad with all five sections and the image.
@@ -112,19 +112,19 @@ test.describe('E2E 8: Report on AI demo', () => {
     const img = nodes.find((n) => n.name === IMG);
     expect(doc).toBeTruthy();
     expect(img).toBeTruthy();
-    expect(parentName(doc!)).toBe('My Documents');
-    expect(parentName(img!)).toBe('My Pictures');
+    expect(parentName(doc!)).toBe('Documents');
+    expect(parentName(img!)).toBe('Pictures');
 
     // Close WordPad and refresh. Nothing resets storage.
     await page.reload();
     await expect(page.locator('.desktop-icon', { hasText: 'File Explorer' })).toBeVisible();
     const afterReload = await readNodes(page);
-    expect(afterReload.some((n) => n.name === DOC && parentName(n) === 'My Documents')).toBe(true);
+    expect(afterReload.some((n) => n.name === DOC && parentName(n) === 'Documents')).toBe(true);
     expect(afterReload.some((n) => n.name === IMG)).toBe(true);
 
     // Reopen from Explorer if the window did not survive the refresh; either way, verify the content.
     if ((await page.getByRole('dialog', { name: 'WordPad' }).count()) === 0) {
-      await openFromExplorer(page, 'My Documents', /Report on AI\.wpd/);
+      await openFromExplorer(page, 'Documents', /Report on AI\.wpd/);
     }
     await expectDocumentContent(page);
   });

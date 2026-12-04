@@ -43,7 +43,7 @@ test.describe('Paint AI generation', () => {
     const saveAs = page.getByRole('dialog', { name: 'Save As' });
     await saveAs.getByRole('textbox').fill('ai-apple.png');
     await saveAs.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(paint.locator('.status-bar-field')).toHaveText('C:\\My Pictures\\ai-apple.png');
+    await expect(paint.locator('.status-bar-field')).toHaveText('C:\\Pictures\\ai-apple.png');
     const saved = await canvasDataUrl(canvas);
 
     // Close Paint, then reopen the file through Explorer.
@@ -52,11 +52,11 @@ test.describe('Paint AI generation', () => {
 
     await page.locator('.desktop-icon', { hasText: 'File Explorer' }).dblclick();
     const explorer = page.getByRole('dialog', { name: 'File Explorer', exact: true });
-    await explorer.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'My Pictures', exact: true }).click();
+    await explorer.getByRole('tree', { name: 'Folders' }).getByRole('button', { name: 'Pictures', exact: true }).click();
     await explorer.getByRole('option', { name: /ai-apple\.png/ }).dblclick();
 
     const reopened = page.getByRole('dialog', { name: 'Paint', exact: true });
-    await expect(reopened.locator('.status-bar-field')).toHaveText('C:\\My Pictures\\ai-apple.png');
+    await expect(reopened.locator('.status-bar-field')).toHaveText('C:\\Pictures\\ai-apple.png');
     const canvas2 = reopened.locator('canvas.lower-canvas');
     await expectCanvasDrawn(canvas2, generated);
     const box2 = (await canvas2.boundingBox())!;

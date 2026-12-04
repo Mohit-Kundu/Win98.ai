@@ -16,7 +16,7 @@ let docs: string;
 beforeEach(async () => {
   vfs = createVfsService(new VfsDb(`test-meta-${n++}`), new VfsEmitter());
   await vfs.init();
-  const r = await vfs.resolve('C:\\My Documents');
+  const r = await vfs.resolve('C:\\Documents');
   if (!r.ok) throw new Error('no folder');
   docs = r.value.id;
 });

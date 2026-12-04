@@ -7,7 +7,7 @@
         {
           "name": "create_document",
           "args": {
-            "path": "C:\\My Documents\\Report on AI.wpd",
+            "path": "C:\\Documents\\Report on AI.wpd",
             "contentHtml": "<h1>Report on AI</h1><h2>History of LLMs</h2><p>Language models evolved from n-gram statistics through recurrent networks to the transformer architecture introduced in 2017, followed by large pretrained models.</p><h2>How LLMs Work</h2><p>Large language models tokenize text, embed tokens, and use stacked attention layers to predict the next token, trained on large corpora and refined with human feedback.</p><h2>Applications</h2><p>Common uses include writing assistance, code generation, search, translation, summarization, and customer support.</p><h2>Implications</h2><p>LLMs affect productivity, education, and labor markets, and raise questions about accuracy, bias, privacy, and misuse.</p><h2>Data Centers</h2><p>Training and serving LLMs relies on data centers full of accelerators, with large demands for electricity, cooling, and water.</p>"
           }
         }
@@ -17,7 +17,7 @@
       "calls": [
         {
           "name": "generate_image",
-          "args": { "prompt": "A modern data center with rows of server racks", "path": "C:\\My Pictures\\data-center.png" }
+          "args": { "prompt": "A modern data center with rows of server racks", "path": "C:\\Pictures\\data-center.png" }
         }
       ]
     },

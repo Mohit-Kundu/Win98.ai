@@ -28,16 +28,16 @@ describe('executeCommand', () => {
     const r = await run('dir');
     const text = r.output.join('\n');
     expect(text).toContain('Directory of C:\\');
-    expect(text).toContain('My Documents');
+    expect(text).toContain('Documents');
     expect(text).toContain('<DIR>');
   });
 
   it('mkdir with a quoted path containing spaces, then cd into it', async () => {
-    await run('mkdir "C:\\My Documents\\New Stuff"');
-    const cd = await run('cd "My Documents\\New Stuff"');
-    expect(cd.cwd).toBe('C:\\My Documents\\New Stuff');
+    await run('mkdir "C:\\Documents\\New Stuff"');
+    const cd = await run('cd "Documents\\New Stuff"');
+    expect(cd.cwd).toBe('C:\\Documents\\New Stuff');
     const up = await run('cd ..', cd.cwd);
-    expect(up.cwd).toBe('C:\\My Documents');
+    expect(up.cwd).toBe('C:\\Documents');
     expect((await run('dir', up.cwd)).output.join('\n')).toContain('New Stuff');
   });
 

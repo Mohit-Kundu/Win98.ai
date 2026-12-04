@@ -42,7 +42,7 @@ export function formatTime(ms: number): string {
   return new Date(ms).toLocaleString();
 }
 
-/** Join a folder path (e.g. `C:\` or `C:\My Documents`) and a child name. */
+/** Join a folder path (e.g. `C:\` or `C:\Documents`) and a child name. */
 export function joinPath(folderPath: string, name: string): string {
   return folderPath.endsWith('\\') ? folderPath + name : `${folderPath}\\${name}`;
 }

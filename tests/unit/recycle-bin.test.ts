@@ -42,7 +42,7 @@ describe('system folders and the v2 upgrade', () => {
     const base = { size: 0, createdAt: now, modifiedAt: now, meta: {}, kind: 'folder' };
     await old.table('nodes').bulkAdd([
       { ...base, id: ROOT_ID, parentId: null, name: '' },
-      { ...base, id: 'docs', parentId: ROOT_ID, name: 'My Documents' },
+      { ...base, id: 'docs', parentId: ROOT_ID, name: 'Documents' },
       { ...base, id: 'file', parentId: 'docs', name: 'keep.txt', kind: 'file' },
     ]);
     await old.table('settings').put({ key: 'initialized', value: true });
@@ -51,7 +51,7 @@ describe('system folders and the v2 upgrade', () => {
     const upgraded = createVfsService(new VfsDb(name), new VfsEmitter());
     await upgraded.init();
     const names = (await upgraded.list(ROOT_ID)).map((x) => x.name);
-    expect(names).toEqual(['My Documents', 'Program Files', 'Recycle Bin']);
+    expect(names).toEqual(['Documents', 'Program Files', 'Recycle Bin']);
     expect((await upgraded.get('file'))?.name).toBe('keep.txt');
     expect(await upgraded.listTrash()).toEqual([]);
     // Running init again does not duplicate the folders.
@@ -62,7 +62,7 @@ describe('system folders and the v2 upgrade', () => {
   it('refuses to rename, move or delete system folders', async () => {
     const bin = await folderId('C:\\Recycle Bin');
     const pf = await folderId('C:\\Program Files');
-    const docs = await folderId('C:\\My Documents');
+    const docs = await folderId('C:\\Documents');
     expect(await svc.rename(bin, 'Trash')).toMatchObject({ ok: false, error: { code: 'PROTECTED' } });
     expect(await svc.move(pf, docs)).toMatchObject({ ok: false, error: { code: 'PROTECTED' } });
     expect(await svc.trash(bin)).toMatchObject({ ok: false, error: { code: 'PROTECTED' } });
@@ -70,7 +70,7 @@ describe('system folders and the v2 upgrade', () => {
   });
 
   it('keeps files out of the system folders', async () => {
-    const f = await makeFile('C:\\My Documents', 'a.txt');
+    const f = await makeFile('C:\\Documents', 'a.txt');
     expect(await svc.move(f.id, await folderId('C:\\Recycle Bin'))).toMatchObject({ ok: false, error: { code: 'PROTECTED' } });
     expect(await svc.move(f.id, await folderId('C:\\Program Files'))).toMatchObject({ ok: false, error: { code: 'PROTECTED' } });
     const made = await svc.create({ parentId: await folderId('C:\\Program Files'), name: 'x.txt', kind: 'file' });
@@ -80,32 +80,32 @@ describe('system folders and the v2 upgrade', () => {
 
 describe('trash, restore, purge and empty', () => {
   it('moves a file to the bin and back, keeping content and id', async () => {
-    const f = await makeFile('C:\\My Documents', 'a.txt', 'hello');
+    const f = await makeFile('C:\\Documents', 'a.txt', 'hello');
     events.length = 0;
     const t = val(await svc.trash(f.id));
-    expect(t.path).toBe('C:\\My Documents\\a.txt');
+    expect(t.path).toBe('C:\\Documents\\a.txt');
     expect(events).toEqual([{ type: 'deleted', nodeId: f.id, parentId: f.parentId }]);
-    expect(await svc.resolve('C:\\My Documents\\a.txt')).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
+    expect(await svc.resolve('C:\\Documents\\a.txt')).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
     expect(await svc.isInBin(f.id)).toBe(true);
     const listed = await svc.listTrash();
-    expect(listed.map((e) => [e.originalName, e.originalFolder])).toEqual([['a.txt', 'C:\\My Documents']]);
+    expect(listed.map((e) => [e.originalName, e.originalFolder])).toEqual([['a.txt', 'C:\\Documents']]);
     expect(new TextDecoder().decode(val(await svc.read(f.id)).bytes)).toBe('hello');
 
     const r = val(await svc.restore(f.id));
-    expect(r).toMatchObject({ path: 'C:\\My Documents\\a.txt', relocated: false, renamed: false });
+    expect(r).toMatchObject({ path: 'C:\\Documents\\a.txt', relocated: false, renamed: false });
     expect(await svc.listTrash()).toEqual([]);
     expect(await svc.isInBin(f.id)).toBe(false);
   });
 
   it('moves a folder with everything inside and restores it intact', async () => {
-    const folder = await makeFolder('C:\\My Documents', 'Proj');
+    const folder = await makeFolder('C:\\Documents', 'Proj');
     const child = val(await svc.create({ parentId: folder.id, name: 'c.txt', kind: 'file', bytes: bytes('c') }));
     const t = val(await svc.trash(folder.id));
     expect(t.affectedIds.sort()).toEqual([folder.id, child.id].sort());
     expect(await svc.isInBin(child.id)).toBe(true);
     expect((await svc.listTrash()).map((e) => e.originalName)).toEqual(['Proj']);
-    expect(val(await svc.restore(folder.id)).path).toBe('C:\\My Documents\\Proj');
-    expect(await svc.pathOf(child.id)).toBe('C:\\My Documents\\Proj\\c.txt');
+    expect(val(await svc.restore(folder.id)).path).toBe('C:\\Documents\\Proj');
+    expect(await svc.pathOf(child.id)).toBe('C:\\Documents\\Proj\\c.txt');
   });
 
   it('keeps two deleted items with the same name', async () => {
@@ -123,7 +123,7 @@ describe('trash, restore, purge and empty', () => {
   });
 
   it('restores to C:\\Desktop when the original folder is gone', async () => {
-    const folder = await makeFolder('C:\\My Documents', 'Gone');
+    const folder = await makeFolder('C:\\Documents', 'Gone');
     const f = val(await svc.create({ parentId: folder.id, name: 'a.txt', kind: 'file', bytes: bytes('a') }));
     val(await svc.trash(f.id));
     val(await svc.remove(folder.id));
@@ -133,7 +133,7 @@ describe('trash, restore, purge and empty', () => {
   });
 
   it('restores to C:\\Desktop when the original folder is itself in the bin', async () => {
-    const folder = await makeFolder('C:\\My Documents', 'Outer');
+    const folder = await makeFolder('C:\\Documents', 'Outer');
     const f = val(await svc.create({ parentId: folder.id, name: 'a.txt', kind: 'file' }));
     val(await svc.trash(f.id));
     val(await svc.trash(folder.id));

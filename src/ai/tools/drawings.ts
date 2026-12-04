@@ -9,7 +9,7 @@ export const generateImage = defineTool({
     'Generate an image from a text prompt and save it as a PNG. Returns only the file id and path. Pass the file id to insert_image_into_document.',
   input: z.object({
     prompt: z.string().trim().min(1).max(2000),
-    path: z.string().min(1).optional().describe('Target PNG path. Defaults to a file in C:\\My Pictures.'),
+    path: z.string().min(1).optional().describe('Target PNG path. Defaults to a file in C:\\Pictures.'),
     aspect: z.enum(['1:1', '4:3', '16:9']).optional(),
     overwrite: overwriteSchema,
   }),

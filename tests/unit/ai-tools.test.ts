@@ -93,25 +93,25 @@ describe('tool registration', () => {
 
 describe('file tools', () => {
   it('creates, lists, renames, moves, and deletes through actions', async () => {
-    const made = await val('create_folder', { path: 'C:\\My Documents\\AI Research' });
-    expect(made.path).toBe('C:\\My Documents\\AI Research');
-    await val('create_folder', { path: 'C:\\My Documents\\Other' });
-    const listed = await val('list_folder', { path: 'C:\\My Documents' });
+    const made = await val('create_folder', { path: 'C:\\Documents\\AI Research' });
+    expect(made.path).toBe('C:\\Documents\\AI Research');
+    await val('create_folder', { path: 'C:\\Documents\\Other' });
+    const listed = await val('list_folder', { path: 'C:\\Documents' });
     expect((listed.items as unknown[]).length).toBe(2);
-    await val('rename_node', { path: 'C:\\My Documents\\Other', newName: 'Renamed' });
-    await val('move_node', { path: 'C:\\My Documents\\Renamed', destinationPath: 'C:\\My Documents\\AI Research' });
-    expect((await val('read_file_metadata', { path: 'C:\\My Documents\\AI Research\\Renamed' })).kind).toBe('folder');
+    await val('rename_node', { path: 'C:\\Documents\\Other', newName: 'Renamed' });
+    await val('move_node', { path: 'C:\\Documents\\Renamed', destinationPath: 'C:\\Documents\\AI Research' });
+    expect((await val('read_file_metadata', { path: 'C:\\Documents\\AI Research\\Renamed' })).kind).toBe('folder');
     await val('delete_node', { fileId: made.id });
-    const miss = await run('list_folder', { path: 'C:\\My Documents\\AI Research' });
+    const miss = await run('list_folder', { path: 'C:\\Documents\\AI Research' });
     expect(miss.ok).toBe(false);
   });
 
   it('search_files returns ranked hits with ids, honors filters, and validates arguments', async () => {
-    await val('create_document', { path: 'C:\\My Documents\\ml.wpd', contentHtml: '<p>machine learning primer</p>' });
-    await val('create_folder', { path: 'C:\\My Documents\\Other' });
+    await val('create_document', { path: 'C:\\Documents\\ml.wpd', contentHtml: '<p>machine learning primer</p>' });
+    await val('create_folder', { path: 'C:\\Documents\\Other' });
     const r = await val('search_files', { text: 'machine learning' });
     const hits = r.hits as Array<{ id: string; path: string; type: string }>;
-    expect(hits.map((h) => h.path)).toEqual(['C:\\My Documents\\ml.wpd']);
+    expect(hits.map((h) => h.path)).toEqual(['C:\\Documents\\ml.wpd']);
     expect(hits[0]?.type).toBe('wpd');
     expect(typeof hits[0]?.id).toBe('string');
     expect(((await val('search_files', { type: 'folder', text: 'other' })).hits as unknown[]).length).toBe(1);
@@ -124,8 +124,8 @@ describe('file tools', () => {
   });
 
   it('caps list_folder at 50 entries', async () => {
-    for (let i = 0; i < 55; i++) await val('create_folder', { path: `C:\\My Documents\\f${i}` });
-    const r = await val('list_folder', { path: 'C:\\My Documents' });
+    for (let i = 0; i < 55; i++) await val('create_folder', { path: `C:\\Documents\\f${i}` });
+    const r = await val('list_folder', { path: 'C:\\Documents' });
     expect(r.total).toBe(55);
     expect(r.truncated).toBe(true);
     expect((r.items as unknown[]).length).toBe(50);
@@ -140,7 +140,7 @@ describe('file tools', () => {
     const out = await val('run_command', { line: 'dir', cwd: 'C:\\' });
     expect(String(out.output)).toContain('Projects');
     expect((await val('open_application', { appId: 'paint' })).windowId).toBe('w1');
-    const doc = await val('create_document', { path: 'C:\\My Documents\\a.wpd', contentHtml: '<p>x</p>' });
+    const doc = await val('create_document', { path: 'C:\\Documents\\a.wpd', contentHtml: '<p>x</p>' });
     expect((await val('open_file', { fileId: doc.fileId })).appId).toBeTruthy();
   });
 });
@@ -148,14 +148,14 @@ describe('file tools', () => {
 describe('document and image tools', () => {
   it('runs the report flow with ids passed between calls', async () => {
     const doc = await val('create_document', {
-      path: 'C:\\My Documents\\Report on AI.wpd',
+      path: 'C:\\Documents\\Report on AI.wpd',
       contentHtml: '<h1>Report</h1><h2>Data Centers</h2><p>Racks.</p>',
     });
-    expect(doc.path).toBe('C:\\My Documents\\Report on AI.wpd');
-    const img = await val('generate_image', { prompt: 'A modern data center', path: 'C:\\My Pictures\\data-center.png' });
+    expect(doc.path).toBe('C:\\Documents\\Report on AI.wpd');
+    const img = await val('generate_image', { prompt: 'A modern data center', path: 'C:\\Pictures\\data-center.png' });
     expect(Object.keys(img).sort()).toEqual(['fileId', 'path']);
     await val('insert_image_into_document', { documentId: doc.fileId, imageId: img.fileId, position: { afterHeading: 'Data Centers' }, alt: 'x' });
-    const read = await val('read_document', { path: 'C:\\My Documents\\Report on AI.wpd' });
+    const read = await val('read_document', { path: 'C:\\Documents\\Report on AI.wpd' });
     expect(read.fileId).toBe(doc.fileId);
     expect(String(read.text)).toContain('Racks.');
     const raw = JSON.parse(new TextDecoder().decode((await svc.read(doc.fileId as string)).ok ? ((await svc.read(doc.fileId as string)) as { value: { bytes: ArrayBuffer } }).value.bytes : new ArrayBuffer(0)));
@@ -163,21 +163,21 @@ describe('document and image tools', () => {
   });
 
   it('reports overwrite conflicts instead of overwriting, and allows explicit overwrite', async () => {
-    await val('generate_image', { prompt: 'a cat', path: 'C:\\My Pictures\\cat.png' });
-    const again = await run('generate_image', { prompt: 'a cat', path: 'C:\\My Pictures\\cat.png' });
+    await val('generate_image', { prompt: 'a cat', path: 'C:\\Pictures\\cat.png' });
+    const again = await run('generate_image', { prompt: 'a cat', path: 'C:\\Pictures\\cat.png' });
     expect(again.ok).toBe(false);
     if (!again.ok) expect(again.error.code).toBe('CONFLICT_OVERWRITE');
-    await val('generate_image', { prompt: 'a cat', path: 'C:\\My Pictures\\cat.png', overwrite: true });
+    await val('generate_image', { prompt: 'a cat', path: 'C:\\Pictures\\cat.png', overwrite: true });
     expect(imageCalls).toBe(3);
   });
 
-  it('defaults the image path into My Pictures', async () => {
+  it('defaults the image path into Pictures', async () => {
     const img = await val('generate_image', { prompt: 'Sunny Day!' });
-    expect(img.path).toBe('C:\\My Pictures\\sunny-day.png');
+    expect(img.path).toBe('C:\\Pictures\\sunny-day.png');
   });
 
   it('updates documents and enforces the 64 KB contentHtml limit', async () => {
-    const doc = await val('create_document', { path: 'C:\\My Documents\\b.wpd', contentHtml: '<p>one</p>' });
+    const doc = await val('create_document', { path: 'C:\\Documents\\b.wpd', contentHtml: '<p>one</p>' });
     await val('update_document', { fileId: doc.fileId, mode: 'append', contentHtml: '<p>two</p>' });
     await val('update_document', { fileId: doc.fileId, mode: 'replace', contentHtml: '<p>[rewritten] done</p>' });
     expect(String((await val('read_document', { fileId: doc.fileId })).text)).toBe('[rewritten] done');
@@ -186,12 +186,12 @@ describe('document and image tools', () => {
   });
 
   it('creates and updates drawings', async () => {
-    const d = await val('create_drawing', { path: 'C:\\My Pictures\\d.png', width: 4, height: 4 });
+    const d = await val('create_drawing', { path: 'C:\\Pictures\\d.png', width: 4, height: 4 });
     expect((await val('update_drawing', { fileId: d.fileId, imageBase64: b64(PNG) })).fileId).toBe(d.fileId);
   });
 
   it('caps read_document text at 4 KB', async () => {
-    const doc = await val('create_document', { path: 'C:\\My Documents\\long.wpd', contentHtml: `<p>${'é'.repeat(5000)}</p>` });
+    const doc = await val('create_document', { path: 'C:\\Documents\\long.wpd', contentHtml: `<p>${'é'.repeat(5000)}</p>` });
     const r = await val('read_document', { fileId: doc.fileId });
     expect(r.truncated).toBe(true);
     expect(new TextEncoder().encode(String(r.text)).length).toBeLessThanOrEqual(MAX_TEXT_BYTES);

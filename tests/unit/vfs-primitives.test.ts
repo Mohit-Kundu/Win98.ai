@@ -6,8 +6,8 @@ import { resolveSegments, formatPath, nameKey, validateName, extOf } from '../..
 
 describe('paths', () => {
   it('normalizes separators, drive prefix, and dot segments', () => {
-    const r = resolveSegments('C:\\My Documents/./a/../b.txt');
-    expect(r).toEqual({ ok: true, value: ['My Documents', 'b.txt'] });
+    const r = resolveSegments('C:\\Documents/./a/../b.txt');
+    expect(r).toEqual({ ok: true, value: ['Documents', 'b.txt'] });
   });
   it('resolves relative to cwd', () => {
     expect(resolveSegments('..\\x', ['a', 'b'])).toEqual({ ok: true, value: ['a', 'x'] });
@@ -27,7 +27,7 @@ describe('paths', () => {
   });
   it('formats paths and compares names case-insensitively', () => {
     expect(formatPath([])).toBe('C:\\');
-    expect(formatPath(['My Documents', 'a.txt'])).toBe('C:\\My Documents\\a.txt');
+    expect(formatPath(['Documents', 'a.txt'])).toBe('C:\\Documents\\a.txt');
     expect(nameKey('ReadMe.TXT')).toBe(nameKey('readme.txt'));
   });
   it('validates names and extracts extensions', () => {

@@ -58,8 +58,8 @@ afterEach(async () => {
 
 describe('acceptance: "the document about machine learning"', () => {
   const upload = async () => {
-    const id = await put('My Documents', 'lecture-notes.txt', 'Introduction to machine learning: models learn patterns from data.');
-    await put('My Documents', 'groceries.txt', 'milk eggs bread');
+    const id = await put('Documents', 'lecture-notes.txt', 'Introduction to machine learning: models learn patterns from data.');
+    await put('Documents', 'groceries.txt', 'milk eggs bread');
     await meta.whenIdle();
     return id;
   };
@@ -77,8 +77,8 @@ describe('acceptance: "the document about machine learning"', () => {
     const hit = r.value.hits[0]!;
     expect(hit).toMatchObject({
       name: 'lecture-notes.txt',
-      path: 'C:\\My Documents\\lecture-notes.txt',
-      location: 'C:\\My Documents',
+      path: 'C:\\Documents\\lecture-notes.txt',
+      location: 'C:\\Documents',
       type: 'txt',
       category: 'Technology/AI',
     });
@@ -86,7 +86,7 @@ describe('acceptance: "the document about machine learning"', () => {
   });
 
   it('matches metadata even when the body text does not contain the words', async () => {
-    const id = await put('My Documents', 'scan.txt', 'zzz');
+    const id = await put('Documents', 'scan.txt', 'zzz');
     await meta.whenIdle();
     await svc.updateMeta(id, { description: 'Overview of machine learning methods', aiEditedFields: ['description'] });
     expect(await names('machine learning')).toEqual(['scan.txt']);
@@ -123,7 +123,7 @@ describe('index maintenance', () => {
   });
 
   it('rebuilds from the VFS on start without persisting the index', async () => {
-    await put('My Documents', 'persisted.txt', 'platypus facts');
+    await put('Documents', 'persisted.txt', 'platypus facts');
     const fresh = createSearchIndex({ vfs: svc });
     await fresh.ready();
     expect(fresh.search('platypus').map((m) => m.doc.name)).toEqual(['persisted.txt']);
@@ -131,7 +131,7 @@ describe('index maintenance', () => {
   });
 
   it('indexes extracted PDF text, tags, and category', async () => {
-    const id = await put('My Documents', 'paper.pdf', '%PDF-1.4', 'application/pdf');
+    const id = await put('Documents', 'paper.pdf', '%PDF-1.4', 'application/pdf');
     await svc.updateMeta(id, { extractedText: 'Quantum entanglement results', tags: ['physics'], category: 'Science/Physics' });
     expect(await names('entanglement')).toEqual(['paper.pdf']);
     expect(await names('physics')).toEqual(['paper.pdf']);
@@ -150,11 +150,11 @@ describe('ranking and filters', () => {
   });
 
   it('filters by type (jpg matches jpeg), created range, and modified range', async () => {
-    await put('My Pictures', 'a.jpeg', 'x', 'image/jpeg');
-    await put('My Pictures', 'b.png', 'x', 'image/png');
-    await put('My Documents', 'c.pdf', 'x', 'application/pdf');
+    await put('Pictures', 'a.jpeg', 'x', 'image/jpeg');
+    await put('Pictures', 'b.png', 'x', 'image/png');
+    await put('Documents', 'c.pdf', 'x', 'application/pdf');
     expect(await names('', { type: 'jpg' })).toEqual(['a.jpeg']);
-    expect(await names('', { type: 'folder' })).toContain('My Pictures');
+    expect(await names('', { type: 'folder' })).toContain('Pictures');
     const now = Date.now();
     expect((await names('', { createdAfter: now - DAY, createdBefore: now + DAY })).length).toBeGreaterThanOrEqual(3);
     expect(await names('', { createdBefore: now - DAY })).toEqual([]);
@@ -169,8 +169,8 @@ describe('ranking and filters', () => {
   });
 
   it('applies explicit UI filters on top of the plan', async () => {
-    await put('My Documents', 'ml.txt', 'machine learning');
-    await put('My Documents', 'machine-learning.pdf', '%PDF-1.4', 'application/pdf');
+    await put('Documents', 'ml.txt', 'machine learning');
+    await put('Documents', 'machine-learning.pdf', '%PDF-1.4', 'application/pdf');
     const r = await search.searchNatural({ query: 'machine learning', filters: { type: 'pdf' } });
     expect(r.ok && r.value.hits.map((h) => h.name)).toEqual(['machine-learning.pdf']);
   });

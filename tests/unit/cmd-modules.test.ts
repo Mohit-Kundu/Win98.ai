@@ -13,7 +13,7 @@ import {
 
 describe('tokenize', () => {
   it('splits on whitespace and keeps quoted paths together', () => {
-    expect(tokenize('cd "C:\\My Documents\\a b"')).toEqual(['cd', 'C:\\My Documents\\a b']);
+    expect(tokenize('cd "C:\\Documents\\a b"')).toEqual(['cd', 'C:\\Documents\\a b']);
     expect(tokenize('  dir   C:\\  ')).toEqual(['dir', 'C:\\']);
     expect(tokenize('mkdir ""')).toEqual(['mkdir', '']);
   });
@@ -24,13 +24,13 @@ describe('tokenize', () => {
   });
 
   it('tolerates an unterminated quote', () => {
-    expect(tokenize('cd "My Documents')).toEqual(['cd', 'My Documents']);
+    expect(tokenize('cd "Documents')).toEqual(['cd', 'Documents']);
   });
 });
 
 describe('parseLine', () => {
   it('parses built-ins case-insensitively', () => {
-    expect(parseLine('DIR "My Documents"')).toEqual({ kind: 'builtin', name: 'dir', args: ['My Documents'] });
+    expect(parseLine('DIR "Documents"')).toEqual({ kind: 'builtin', name: 'dir', args: ['Documents'] });
   });
 
   it('names unknown commands', () => {
@@ -56,7 +56,7 @@ describe('parseLine', () => {
 describe('formatPrompt', () => {
   it('appends > to the cwd', () => {
     expect(formatPrompt('C:\\')).toBe('C:\\>');
-    expect(formatPrompt('C:\\My Documents')).toBe('C:\\My Documents>');
+    expect(formatPrompt('C:\\Documents')).toBe('C:\\Documents>');
   });
 });
 

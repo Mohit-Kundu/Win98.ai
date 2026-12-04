@@ -21,8 +21,8 @@ describe('Mock AI', () => {
     const a = app();
     const contents: unknown[] = [user('Create a report on AI with an image of data centers')];
     const results = [
-      { ok: true, value: { fileId: 'DOC1', path: 'C:\\My Documents\\Report on AI.wpd' } },
-      { ok: true, value: { fileId: 'IMG1', path: 'C:\\My Pictures\\data-center.png' } },
+      { ok: true, value: { fileId: 'DOC1', path: 'C:\\Documents\\Report on AI.wpd' } },
+      { ok: true, value: { fileId: 'IMG1', path: 'C:\\Pictures\\data-center.png' } },
       { ok: true, value: { documentId: 'DOC1' } },
       { ok: true, value: { windowId: 'w1' } },
     ];
@@ -33,7 +33,7 @@ describe('Mock AI', () => {
       const body = ChatResponseSchema.parse(res.body);
       contents.push(body.modelContent);
       if (!body.functionCalls.length) {
-        expect(body.text).toContain('C:\\My Documents\\Report on AI.wpd');
+        expect(body.text).toContain('C:\\Documents\\Report on AI.wpd');
         break;
       }
       const call = body.functionCalls[0]!;
@@ -53,7 +53,7 @@ describe('Mock AI', () => {
   it('selects scripts by x-mock-script header and by user text', async () => {
     const byText = await request(app())
       .post('/api/chat')
-      .send({ contents: [user('Create a folder called AI Research in My Documents')], tools: [] });
+      .send({ contents: [user('Create a folder called AI Research in Documents')], tools: [] });
     expect(byText.body.functionCalls[0].name).toBe('create_folder');
     const byHeader = await request(app())
       .post('/api/chat')
@@ -73,8 +73,8 @@ describe('Mock AI', () => {
 
     const org = await request(a)
       .post('/api/organize')
-      .send({ files: [{ id: 'f1', name: 'a.png', type: 'png' }], folders: ['C:\\My Pictures'] });
-    expect(org.body).toEqual({ moves: [{ fileId: 'f1', destination: 'C:\\My Pictures' }] });
+      .send({ files: [{ id: 'f1', name: 'a.png', type: 'png' }], folders: ['C:\\Pictures'] });
+    expect(org.body).toEqual({ moves: [{ fileId: 'f1', destination: 'C:\\Pictures' }] });
 
     const tt = await request(a).post('/api/text-transform').send({ mode: 'rewrite', text: 'hi' });
     expect(tt.body).toEqual({ text: '[rewritten] hi' });

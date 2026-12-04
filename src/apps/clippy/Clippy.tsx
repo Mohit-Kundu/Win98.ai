@@ -10,7 +10,7 @@ import { animationForToolStart, animationForToolSuccess } from './toolAnimations
 import './clippy.css';
 
 const EXAMPLE_PROMPTS = [
-  'Create a folder called Projects in My Documents',
+  'Create a folder called Projects in Documents',
   'Write a short report on renewable energy',
   'Find files about invoices',
   'Generate an image of a sunset and save it as sunset.png',

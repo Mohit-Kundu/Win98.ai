@@ -4,7 +4,7 @@ import { OrganizeModelResponseSchema, organizePrompt, restoreIds, shortenIds, th
 describe('organize themes', () => {
   it('maps themes to destinations, using a reused folder path when given', () => {
     const res = OrganizeModelResponseSchema.parse({
-      themes: [{ name: 'Tax 2024' }, { name: 'Trips', folder: 'C:\\My Documents\\Trips' }],
+      themes: [{ name: 'Tax 2024' }, { name: 'Trips', folder: 'C:\\Documents\\Trips' }],
       moves: [
         { fileId: 'a', theme: 'tax 2024' },
         { fileId: 'b', theme: 'Trips' },
@@ -14,7 +14,7 @@ describe('organize themes', () => {
     expect(themesToMoves(res)).toEqual({
       moves: [
         { fileId: 'a', destination: 'Tax 2024' },
-        { fileId: 'b', destination: 'C:\\My Documents\\Trips' },
+        { fileId: 'b', destination: 'C:\\Documents\\Trips' },
       ],
     });
   });
@@ -33,9 +33,9 @@ describe('organize themes', () => {
   });
 
   it('asks for themes first and does not anchor on a generic folder name', () => {
-    const p = organizePrompt({ files: [{ id: '1', name: 'a.txt', type: 'txt', snippet: 'hello' }], folders: ['C:\\My Documents'] });
+    const p = organizePrompt({ files: [{ id: '1', name: 'a.txt', type: 'txt', snippet: 'hello' }], folders: ['C:\\Documents'] });
     expect(p).toContain('"themes"');
     expect(p).toContain('hello');
-    expect(p).not.toContain('C:\\My Documents\\Reports');
+    expect(p).not.toContain('C:\\Documents\\Reports');
   });
 });

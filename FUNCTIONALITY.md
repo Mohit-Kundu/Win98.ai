@@ -43,7 +43,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - Tools: pencil, brush, eraser, line, rectangle, ellipse, fill (flood fill).
 - Color palette and brush size.
 - Undo and redo.
-- Save and Save As to PNG, with an overwrite prompt. Save As (and the first Save of a new drawing) uses the same file browser as WordPad, listing PNG files and starting in the open file's folder or `C:\My Pictures`.
+- Save and Save As to PNG, with an overwrite prompt. Save As (and the first Save of a new drawing) uses the same file browser as WordPad, listing PNG files and starting in the open file's folder or `C:\Pictures`.
 - Closing the window with unsaved changes asks "Save changes?" (Yes saves then closes, No closes, Cancel keeps it open).
 - AI image generation into the canvas or a new file. The Generate dialog shows a grey example ("e.g. Generate an image of a sunset", one of the Clippy examples) in the empty text box. While it runs, the window shows the wait cursor and the Generate... button appears pressed and reads "Generating...".
 
@@ -60,7 +60,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - AI output is sanitized before it enters the document.
 
 ### CMD
-- Built-in commands: `dir`, `cd`, `mkdir`, `del`, `rd`, `restore`, `cls`, `help`.
+- Built-in commands: `dir`, `ls` (alias of `dir`), `cd`, `mkdir`, `del`, `rd`, `restore`, `cls`, `help`.
 - `del <path>` moves a file to the Recycle Bin and `rd <path>` moves a folder. `restore <name>` brings an item back, and `restore` alone lists the bin. Deleting an application shortcut prints "System Applications cannot be deleted".
 - Command history and prompt showing the current path.
 - Natural language: `ai <instruction>` for one request, `nl on` / `nl off` to treat every line as an instruction.
@@ -108,7 +108,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - Voice input or output (no speech recognition or text-to-speech).
 - Long-term memory, background execution, multi-agent frameworks, vector databases.
 - CMD scripting, pipes, environment variables, subprocesses, package management.
-- CMD commands beyond `dir`, `cd`, `mkdir`, `del`, `rd`, `restore`, `cls`, `help` (no `copy`, `type`, `ren`, `move`).
+- CMD commands beyond `dir`, `ls` (alias of `dir`), `cd`, `mkdir`, `del`, `rd`, `restore`, `cls`, `help` (no `copy`, `type`, `ren`, `move`).
 - PDF export, advanced page layout, advanced image editing.
 
 ### Limitations

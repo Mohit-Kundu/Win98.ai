@@ -60,7 +60,12 @@ export interface VfsService {
   subscribe(fn: (e: VfsEvent) => void): () => void;
 }
 
-export const DEFAULT_FOLDERS = ['Desktop', 'My Documents', 'My Pictures'] as const;
+export const DEFAULT_FOLDERS = ['Desktop', 'Documents', 'Pictures'] as const;
+
+const LEGACY_FOLDER_NAMES: ReadonlyArray<readonly [string, string]> = [
+  ['My Documents', 'Documents'],
+  ['My Pictures', 'Pictures'],
+];
 
 /** System folders created under the root. They cannot be renamed, moved or deleted. */
 export const SYSTEM_FOLDERS = { programFiles: 'Program Files', recycleBin: 'Recycle Bin' } as const;
@@ -97,6 +102,17 @@ export function createVfsService(db: VfsDb = getDb(), emitter: VfsEmitter = vfsE
     }
   };
 
+  /** Profiles saved before the rename have "My Documents" and "My Pictures". Rename them unless the new name is taken. */
+  const renameLegacyFolders = async (now: number): Promise<void> => {
+    const kids = await db.nodes.where('parentId').equals(ROOT_ID).toArray();
+    for (const [oldName, newName] of LEGACY_FOLDER_NAMES) {
+      const legacy = kids.find((k) => k.kind === 'folder' && nameKey(k.name) === nameKey(oldName));
+      if (legacy && !kids.some((k) => nameKey(k.name) === nameKey(newName))) {
+        await db.nodes.put({ ...legacy, name: newName, modifiedAt: now });
+      }
+    }
+  };
+
   const init = (): Promise<void> => {
     initPromise ??= db
       .transaction('rw', db.nodes, db.settings, async () => {
@@ -110,6 +126,7 @@ export function createVfsService(db: VfsDb = getDb(), emitter: VfsEmitter = vfsE
           }
           await db.settings.put({ key: 'initialized', value: true });
         }
+        await renameLegacyFolders(now);
         await ensureSystemFolders(now);
       })
       .catch((e: unknown) => {

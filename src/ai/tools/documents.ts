@@ -21,7 +21,7 @@ export const createDocument = defineTool({
   name: 'create_document',
   description: 'Create a WordPad document (.wpd) with HTML content and save it. Returns the file id and path.',
   input: z.object({
-    path: pathSchema('Full path ending in .wpd, for example C:\\My Documents\\Report.wpd.'),
+    path: pathSchema('Full path ending in .wpd, for example C:\\Documents\\Report.wpd.'),
     contentHtml: contentHtmlSchema.optional(),
     overwrite: overwriteSchema,
   }),

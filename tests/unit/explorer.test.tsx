@@ -80,12 +80,12 @@ describe('Explorer', () => {
     fireEvent.contextMenu(await screen.findByRole('option', { name: /mv\.txt/ }));
     fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Move to...' }));
     const dlg = await screen.findByRole('dialog', { name: 'Move to' });
-    fireEvent.change(within(dlg).getByLabelText('Destination folder path:'), { target: { value: 'C:\\My Documents' } });
+    fireEvent.change(within(dlg).getByLabelText('Destination folder path:'), { target: { value: 'C:\\Documents' } });
     fireEvent.click(within(dlg).getByText('OK'));
     await waitFor(() => expect(screen.queryByRole('option', { name: /mv\.txt/ })).toBeNull());
-    expect((await actions.listFolder({ path: 'C:\\My Documents' })).ok).toBe(true);
-    expect((await actions.readMetadata({ path: 'C:\\My Documents\\mv.txt' })).ok).toBe(true);
-    await actions.deleteNode({ path: 'C:\\My Documents\\mv.txt' });
+    expect((await actions.listFolder({ path: 'C:\\Documents' })).ok).toBe(true);
+    expect((await actions.readMetadata({ path: 'C:\\Documents\\mv.txt' })).ok).toBe(true);
+    await actions.deleteNode({ path: 'C:\\Documents\\mv.txt' });
   });
 
   it('asks for confirmation before deleting and keeps the file when declined', async () => {
@@ -193,8 +193,8 @@ describe('Explorer', () => {
       ok: true,
       value: {
         moves: [
-          { fileId: keep, destination: 'C:\\My Documents\\Sorted' },
-          { fileId: go, destination: 'c:\\my documents\\Sorted' },
+          { fileId: keep, destination: 'C:\\Documents\\Sorted' },
+          { fileId: go, destination: 'c:\\documents\\Sorted' },
         ],
       },
     });
@@ -214,10 +214,10 @@ describe('Explorer', () => {
     fireEvent.click(within(dlg).getByLabelText('Move keep.txt'));
     fireEvent.click(within(dlg).getByText('Move 1 file(s)'));
     await waitFor(() => expect(screen.queryByRole('option', { name: /go\.txt/ })).toBeNull());
-    expect((await actions.readMetadata({ path: 'C:\\My Documents\\Sorted\\go.txt' })).ok).toBe(true);
+    expect((await actions.readMetadata({ path: 'C:\\Documents\\Sorted\\go.txt' })).ok).toBe(true);
     expect((await actions.readMetadata({ path: 'C:\\Desktop\\keep.txt' })).ok).toBe(true);
     expect((await screen.findByRole('dialog', { name: 'Explorer' })).textContent).toContain('Moved 1 of 1');
-    await actions.deleteNode({ path: 'C:\\My Documents\\Sorted' });
+    await actions.deleteNode({ path: 'C:\\Documents\\Sorted' });
   });
 
   it('shows an error when the AI is unavailable and moves nothing', async () => {

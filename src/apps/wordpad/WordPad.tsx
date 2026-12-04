@@ -23,8 +23,8 @@ import { useContextProvider } from '../../ai/context';
 import { getWordPadHandle, registerWordPadHandle } from './handle';
 import './wordpad.css';
 
-export const DEFAULT_DOC_DIR = 'C:\\My Documents\\';
-export const DEFAULT_IMAGE_DIR = 'C:\\My Pictures\\';
+export const DEFAULT_DOC_DIR = 'C:\\Documents\\';
+export const DEFAULT_IMAGE_DIR = 'C:\\Pictures\\';
 
 interface OpenFile {
   id: string;

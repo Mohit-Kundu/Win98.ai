@@ -5,7 +5,7 @@ import { defineTool } from '../registry';
 import { MAX_LIST_ENTRIES, capText, pathSchema, summarizeNode } from './shared';
 
 const target = {
-  path: z.string().min(1).optional().describe('Full path such as C:\\My Documents\\Notes.txt.'),
+  path: z.string().min(1).optional().describe('Full path such as C:\\Documents\\Notes.txt.'),
   fileId: z.string().min(1).optional().describe('Stable file or folder id returned by an earlier tool.'),
 };
 const needTarget = (a: { path?: string; fileId?: string }) => a.path !== undefined || a.fileId !== undefined;
@@ -83,7 +83,7 @@ export const organizeFiles = defineTool({
         z
           .object({
             ...target,
-            destinationPath: pathSchema('Full path of the destination folder, for example C:\\My Documents\\Reports.'),
+            destinationPath: pathSchema('Full path of the destination folder, for example C:\\Documents\\Reports.'),
           })
           .refine(needTarget, TARGET_MSG),
       )
@@ -133,7 +133,7 @@ export const listFolder = defineTool({
 export const createFolder = defineTool({
   name: 'create_folder',
   description: 'Create a folder at the given full path. The parent folder must exist.',
-  input: z.object({ path: pathSchema('Full path of the new folder, for example C:\\My Documents\\AI Research.') }),
+  input: z.object({ path: pathSchema('Full path of the new folder, for example C:\\Documents\\AI Research.') }),
   async handler(args, { actions }) {
     const r = await actions.createFolder({ path: args.path });
     return r.ok ? ok({ id: r.value.node.id, path: r.value.path }) : r;
@@ -226,9 +226,9 @@ export const openApplication = defineTool({
 
 export const runCommand = defineTool({
   name: 'run_command',
-  description: 'Run a CMD command (dir, cd, mkdir, cls, help). Returns its printed output.',
+  description: 'Run a CMD command (dir, ls, cd, mkdir, cls, help). Returns its printed output.',
   input: z.object({
-    line: z.string().min(1).max(500).describe('The command line, for example: dir "C:\\My Documents".'),
+    line: z.string().min(1).max(500).describe('The command line, for example: dir "C:\\Documents".'),
     cwd: z.string().min(1).optional().describe('Working directory. Defaults to C:\\.'),
   }),
   appScope: ['cmd'],

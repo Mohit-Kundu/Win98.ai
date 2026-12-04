@@ -76,7 +76,7 @@ export function resolveSegments(path: string, cwdSegments: readonly string[] = [
   return ok(out);
 }
 
-/** Display path for a list of segments, e.g. `C:\My Documents\a.txt`. */
+/** Display path for a list of segments, e.g. `C:\Documents\a.txt`. */
 export function formatPath(segments: readonly string[]): string {
   return segments.length === 0 ? ROOT_DISPLAY : `C:\\${segments.join('\\')}`;
 }
