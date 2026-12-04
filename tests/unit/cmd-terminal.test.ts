@@ -106,6 +106,42 @@ describe('LineEditor', () => {
   });
 });
 
+describe('LineEditor cursor movement', () => {
+  const LEFT = '\x1b[D';
+  const RIGHT = '\x1b[C';
+  it('moves left and right without changing the buffer, and stops at the edges', () => {
+    const e = new LineEditor('>');
+    e.feed('abc');
+    expect(e.feed(LEFT).output).toBe(LEFT);
+    expect(e.cursor).toBe(2);
+    e.feed(LEFT + LEFT + LEFT);
+    expect(e.cursor).toBe(0);
+    expect(e.feed(LEFT).output).toBe('');
+    e.feed(RIGHT + RIGHT + RIGHT + RIGHT);
+    expect(e.cursor).toBe(3);
+    expect(e.buffer).toBe('abc');
+  });
+  it('inserts and deletes at the cursor', () => {
+    const e = new LineEditor('>');
+    e.feed('ac' + LEFT + 'b');
+    expect(e.buffer).toBe('abc');
+    expect(e.cursor).toBe(2);
+    e.feed('\x7f');
+    expect(e.buffer).toBe('ac');
+    e.feed('\x1b[3~');
+    expect(e.buffer).toBe('a');
+  });
+  it('supports Home and End, and submits the whole line from mid-edit', () => {
+    const e = new LineEditor('>');
+    e.feed('bc\x1b[Ha');
+    expect(e.buffer).toBe('abc');
+    e.feed('\x1b[F');
+    expect(e.cursor).toBe(3);
+    e.feed(LEFT);
+    expect(e.feed('\r').submitted).toEqual(['abc']);
+    expect(e.cursor).toBe(0);
+  });
+});
 describe('CMD context hook', () => {
   it('exposes cwd and last output per window', () => {
     setCmdState('w1', 'C:\\x', ['hi']);

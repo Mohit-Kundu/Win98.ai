@@ -62,7 +62,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 ### CMD
 - Built-in commands: `dir`, `ls` (alias of `dir`), `cd`, `mkdir`, `del`, `rd`, `restore`, `cls`, `help`.
 - `del <path>` moves a file to the Recycle Bin and `rd <path>` moves a folder. `restore <name>` brings an item back, and `restore` alone lists the bin. Deleting an application shortcut prints "System Applications cannot be deleted".
-- Command history and prompt showing the current path.
+- Command history (Up and Down), cursor movement and editing in the line (Left, Right, Home, End, Backspace, Delete), and prompt showing the current path.
 - Natural language: `ai <instruction>` for one request, `nl on` / `nl off` to treat every line as an instruction.
 - Uses the same file system as the other apps.
 

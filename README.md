@@ -74,7 +74,7 @@ Write and format documents.
 A DOS-style terminal on the same drive.
 
 - Commands: `dir`, `ls` (alias of `dir`), `cd`, `mkdir`, `del`, `rd`, `restore`, `cls` and `help`.
-- Command history and a prompt that shows your current folder.
+- Command history (Up and Down), line editing with Left, Right, Home, End, Backspace and Delete, and a prompt that shows your current folder.
 - **Natural language.** Type `ai <what you want>` for one request, or `nl on` to treat every line as a request.
 
 ### Recycle Bin
