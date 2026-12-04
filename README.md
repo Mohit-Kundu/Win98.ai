@@ -48,7 +48,7 @@ Browse and manage the virtual `C:\` drive.
 - Upload PDF, TXT, MD, DOCX, PNG and JPG files from your computer, several at a time (up to 20 MB each).
 - **Search** by keywords, file type and dates. Phrases like "yesterday" or "last week" work. It searches file names, AI-written summaries and PDF text.
 - **AI file summaries.** New files get an automatic title, description and category, with a retry option if analysis fails.
-- **Organize with AI.** Select files and get proposed folders. You can uncheck or edit each move before applying. Only names and summaries are used, never file contents.
+- **Organize with AI.** Select files and get theme folders (such as "Tax 2024" or "Trip Planning") created next to them. You can uncheck or edit each move before applying. The AI sees names, any metadata, and the first 500 characters of each file's text.
 
 ### Paint
 

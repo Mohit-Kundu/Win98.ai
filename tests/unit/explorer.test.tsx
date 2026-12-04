@@ -193,7 +193,7 @@ describe('Explorer', () => {
       ok: true,
       value: {
         moves: [
-          { fileId: keep, destination: 'C:\\My Documents' },
+          { fileId: keep, destination: 'C:\\My Documents\\Sorted' },
           { fileId: go, destination: 'c:\\my documents\\Sorted' },
         ],
       },

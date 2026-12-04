@@ -54,6 +54,21 @@ describe('OpenRouter client', () => {
     expect(sent.tools).toHaveLength(1);
   });
 
+  it('turns reasoning off for organize only, and maps short ids back', async () => {
+    const content = JSON.stringify({ themes: [{ name: 'Recipes' }], moves: [{ fileId: '1', theme: 'Recipes' }, { fileId: '2', theme: 'Recipes' }] });
+    const { client, fetchMock } = clientReplying({ choices: [{ message: { content } }] });
+    const res = await client.organize({ files: [{ id: 'uuid-a', name: 'a.txt', type: 'txt' }, { id: 'uuid-b', name: 'b.txt', type: 'txt' }], folders: [] }, signal);
+    expect(res.moves.map((m) => m.fileId)).toEqual(['uuid-a', 'uuid-b']);
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.reasoning).toEqual({ effort: 'none' });
+    expect(body.temperature).toBe(0.2);
+
+    const chat = clientReplying({ choices: [{ message: { content: 'hi' } }] });
+    await chat.client.chat({ contents: [{ role: 'user', parts: [{ text: 'hi' }] }], tools: [] }, signal);
+    const chatBody = JSON.parse((chat.fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(chatBody).not.toHaveProperty('reasoning');
+  });
+
   it('parses fenced JSON and validates it', async () => {
     const payload = '```json\n{"title":"t","description":"d","category":"c","tags":["a"]}\n```';
     const { client } = clientReplying({ choices: [{ message: { content: payload } }] });

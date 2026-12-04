@@ -3,11 +3,14 @@ import { err, ok, type Result } from '../../shared/errors';
 import { aiClient } from '../ai/client';
 import { MAX_NAME_LENGTH, ROOT_DISPLAY, formatPath, resolveSegments } from '../vfs/paths';
 import { vfs as sharedVfs, type VfsService } from '../vfs/service';
+import { buildSnippet, snippetLimit } from './organizeSnippet';
 import type { NodeRecord } from './types';
 
 /** Auto-organize (Req 4.5-4.7). Proposing never changes the VFS. Applying creates folders and moves files. */
 export const MAX_ORGANIZE_FILES = 100;
 const MAX_FOLDERS_SENT = 1000;
+/** A new theme folder is only worth creating for at least this many files. */
+const MIN_NEW_FOLDER_FILES = 2;
 
 export interface ProposeOrganizationInput {
   /** Files to organize. Folders in this list are ignored. */
@@ -91,6 +94,18 @@ export function sanitizeDestination(raw: string): string[] | undefined {
   return out.length === 0 ? undefined : out;
 }
 
+/**
+ * A bare theme name like "Tax 2024" becomes a folder next to the file. Full paths (a drive or a leading slash) are kept.
+ * A file already inside a folder with the theme's name stays put.
+ */
+export function placeTheme(destination: string, from: string): string {
+  const d = typeof destination === 'string' ? destination.trim() : '';
+  if (/^([a-zA-Z]:|[\\/])/.test(d)) return d;
+  const here = from.slice(from.lastIndexOf('\\') + 1);
+  if (here.toLowerCase() === d.toLowerCase()) return from;
+  return `${from.replace(/[\\/]+$/, '')}\\${d}`;
+}
+
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 export function createOrganizeService(deps: OrganizeDeps = {}): OrganizeService {
@@ -162,17 +177,26 @@ export function createOrganizeService(deps: OrganizeDeps = {}): OrganizeService 
       const files = await filesFor(i ?? {});
       if (!files.ok) return files;
       const existing = await folderMap();
-      // Only names and generated metadata go to the model, never file content.
-      const sent: OrganizeFile[] = files.value.map((n) => ({
-        id: n.id,
-        name: n.name,
-        type: n.ext ?? 'file',
-        ...(n.meta.title ? { title: n.meta.title } : {}),
-        ...(n.meta.description ? { description: n.meta.description.slice(0, 500) } : {}),
-        ...(n.meta.category ? { category: n.meta.category } : {}),
-        ...(n.meta.tags?.length ? { tags: n.meta.tags.slice(0, 20) } : {}),
-      }));
-      const r = await ai.organize({ files: sent, folders: [...existing.values()] });
+      // Metadata is often empty, so each file also sends the start of its text. Empty fields are left out.
+      const max = snippetLimit(files.value.length);
+      const sent: OrganizeFile[] = [];
+      for (const n of files.value) {
+        const snippet = await buildSnippet(n, vfs, max);
+        sent.push({
+          id: n.id,
+          name: n.name,
+          type: n.ext ?? 'file',
+          ...(n.meta.title ? { title: n.meta.title } : {}),
+          ...(n.meta.category ? { category: n.meta.category } : {}),
+          ...(n.meta.tags?.length ? { tags: n.meta.tags.slice(0, 20) } : {}),
+          ...(snippet ? { snippet } : {}),
+        });
+      }
+      // When every file shares one folder, tell the model so it does not reuse that folder's name as a theme.
+      const parents = new Set<string>();
+      for (const n of files.value) parents.add(parentPathOf(await vfs.pathOf(n.id)));
+      const location = parents.size === 1 ? [...parents][0] : undefined;
+      const r = await ai.organize({ files: sent, folders: [...existing.values()], ...(location ? { location } : {}) });
       if (!r.ok) return r;
 
       const byId = new Map(files.value.map((n) => [n.id, n]));
@@ -180,23 +204,46 @@ export function createOrganizeService(deps: OrganizeDeps = {}): OrganizeService 
       const done = new Set<string>();
       let rejected = 0;
       let unchanged = 0;
+      const planned = new Set<string>();
       for (const m of r.value.moves) {
         const node = byId.get(m.fileId);
-        const segs = sanitizeDestination(m.destination);
-        if (!node || !segs || done.has(m.fileId)) {
+        if (!node || done.has(m.fileId)) {
+          rejected++;
+          continue;
+        }
+        const from = parentPathOf(await vfs.pathOf(node.id));
+        const segs = sanitizeDestination(placeTheme(m.destination, from));
+        if (!segs) {
           rejected++;
           continue;
         }
         done.add(m.fileId);
         const dest = canonical(segs, existing);
-        const from = parentPathOf(await vfs.pathOf(node.id));
+        // Remember new folders so later suggestions that differ only in case reuse the first spelling.
+        // `newFolder` still reflects the real VFS because new paths are tracked separately.
+        const isNew = dest.isNew || planned.has(dest.path.toLowerCase());
+        if (dest.isNew) {
+          const parts = dest.path.slice(3).split('\\');
+          for (let k = 1; k <= parts.length; k++) {
+            const sub = formatPath(parts.slice(0, k));
+            if (!existing.has(sub.toLowerCase())) {
+              existing.set(sub.toLowerCase(), sub);
+              planned.add(sub.toLowerCase());
+            }
+          }
+        }
         if (dest.path.toLowerCase() === from.toLowerCase()) {
           unchanged++;
           continue;
         }
-        moves.push({ fileId: node.id, name: node.name, from, destination: dest.path, newFolder: dest.isNew });
+        moves.push({ fileId: node.id, name: node.name, from, destination: dest.path, newFolder: isNew });
       }
-      return ok({ moves, rejected, unchanged });
+      // A new folder for a single file is not a theme. Folders that already exist can take any number.
+      const perNewFolder = new Map<string, number>();
+      for (const m of moves) if (m.newFolder) perNewFolder.set(m.destination.toLowerCase(), (perNewFolder.get(m.destination.toLowerCase()) ?? 0) + 1);
+      const kept = moves.filter((m) => !m.newFolder || (perNewFolder.get(m.destination.toLowerCase()) ?? 0) >= MIN_NEW_FOLDER_FILES);
+      rejected += moves.length - kept.length;
+      return ok({ moves: kept, rejected, unchanged });
     } catch (e) {
       return err('WRITE_FAILED', 'Organizing failed unexpectedly.', { cause: message(e) });
     }

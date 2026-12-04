@@ -6,10 +6,14 @@ import type { GeminiClient } from './geminiClient.js';
 import {
   METADATA_SCHEMA,
   ORGANIZE_SCHEMA,
+  OrganizeModelResponseSchema,
   SYSTEM_INSTRUCTION,
   metadataPrompt,
   organizePrompt,
   parseJson,
+  restoreIds,
+  shortenIds,
+  themesToMoves,
   transformPrompt,
 } from './prompts.js';
 import { createLogger } from './logger.js';
@@ -18,6 +22,8 @@ const log = createLogger('openrouter');
 
 export const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
 export const DEFAULT_OPENROUTER_TEXT_MODEL = 'deepseek/deepseek-v4-flash';
+/** Organize only: low temperature for stable groups, reasoning off for speed. Chat (Clippy) keeps the model default. */
+export const ORGANIZE_TUNING = { temperature: 0.2, reasoning: { effort: 'none' } };
 export const DEFAULT_OPENROUTER_IMAGE_MODEL = 'black-forest-labs/flux.2-klein-4b';
 
 /** images uses POST /images (image-only models like FLUX). chat uses chat completions with image modalities (e.g. Gemini image models). */
@@ -172,6 +178,8 @@ export function createOpenRouterClient(opts: Options): GeminiClient {
     prompt: string,
     extra: ContentPart[],
     signal: AbortSignal,
+    /** Extra request fields such as temperature or reasoning. Only the calling endpoint gets them. */
+    tuning: Record<string, unknown> = {},
   ): Promise<z.infer<T>> {
     const res = await complete(
       opts.textModel,
@@ -181,6 +189,7 @@ export function createOpenRouterClient(opts: Options): GeminiClient {
           { role: 'user', content: [{ type: 'text', text: prompt }, ...extra] },
         ],
         response_format: { type: 'json_schema', json_schema: { name, strict: false, schema: jsonSchema } },
+        ...tuning,
       },
       signal,
     );
@@ -269,8 +278,10 @@ export function createOpenRouterClient(opts: Options): GeminiClient {
       return json(MetadataResponseSchema, METADATA_SCHEMA, 'metadata', metadataPrompt(req), extra, signal);
     },
 
-    organize(req, signal) {
-      return json(OrganizeResponseSchema, ORGANIZE_SCHEMA, 'organize', organizePrompt(req), [], signal);
+    async organize(req, signal) {
+      const short = shortenIds(req);
+      const res = await json(OrganizeModelResponseSchema, ORGANIZE_SCHEMA, 'organize', organizePrompt(short.req), [], signal, ORGANIZE_TUNING);
+      return OrganizeResponseSchema.parse(restoreIds(themesToMoves(res), short.back));
     },
 
     async textTransform(req, signal) {

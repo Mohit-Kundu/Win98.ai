@@ -220,7 +220,7 @@ The extracted metadata feeds search, the organizer, and the `read_file_metadata`
 
 `src/actions/organize.ts` has two steps, and only the second changes anything.
 
-- **Propose.** Up to 100 files go to `/api/organize` with their names and metadata (never file content) and the list of existing folders. Each suggested destination is cleaned. It must stay on `C:\`, contain no `..` and have no illegal characters, and it reuses the spelling of existing folders. Unsafe, duplicate and unknown suggestions are dropped and counted. Files already in the right folder are counted as unchanged.
+- **Propose.** Up to 100 files go to `/api/organize` with their names, any non-empty metadata, a text `snippet` (up to 500 characters, 30,000 total per request, from stored PDF text, the file text or the description) and the list of existing folders. When the files share one folder, it is sent as `location` so the model never reuses it as a theme. The server swaps file ids for `1`, `2`, ... before prompting (shorter, faster replies) and maps them back. The organize request turns reasoning off (`reasoning.effort: none`) and uses temperature 0.2. Chat keeps the model default. The model names 1 to 8 specific themes first, splitting a shared project by sub-topic, then assigns files. The server maps themes to destinations. A bare theme name becomes a folder next to the file. A new folder with only 1 file is dropped. Each suggested destination is cleaned. It must stay on `C:\`, contain no `..` and have no illegal characters, and it reuses the spelling of existing folders. Unsafe, duplicate and unknown suggestions are dropped and counted. Files already in the right folder are counted as unchanged.
 - **Apply.** The user reviews the proposal in a dialog. Applying creates the missing folders and moves the files one by one. A failed move does not stop the others. A destination that climbs out of the root is refused, not repaired.
 
 ### WordPad AI
@@ -266,7 +266,7 @@ All AI endpoints are `POST` with a JSON body. Each request is checked with a Zod
 | `POST /api/chat` | `contents`, `tools`, optional `systemContext` | `modelContent`, optional `text`, `functionCalls` |
 | `POST /api/generate-image` | `prompt` (up to 2,000 characters), optional `aspect` | `mimeType`, `dataBase64` |
 | `POST /api/metadata` | `name`, `mime`, `kind` (`text`, `image`, `pdf`), optional `text`, optional `imageBase64` | `title`, `description`, `category`, `tags` |
-| `POST /api/organize` | `files` (1 to 500), `folders` | `moves` (`fileId`, `destination`) |
+| `POST /api/organize` | `files` (1 to 500, optional `snippet`), `folders`, optional `location` | `moves` (`fileId`, `destination`: full path or bare theme name) |
 | `POST /api/text-transform` | `mode`, optional `text`, optional `instruction` | `text` |
 | `POST /api/log` | up to 100 log entries | 204 |
 
@@ -348,7 +348,7 @@ Used when `MOCK_GEMINI=1`. It is blocked under `npm start` (the `--production` f
 - **Confirmation.** Deleting, bulk moves and any overwrite need an explicit "Yes".
 - **Recoverable deletes.** `delete_node` moves items to the Recycle Bin. Application shortcuts are protected.
 - **Honest reporting.** The summary comes from real tool results, not from the model's text.
-- **Minimal data.** Only the focused app's small snapshot is sent as context. Image bytes from `generate_image` never go back to the model. Organizing sends metadata, not content.
+- **Minimal data.** Only the focused app's small snapshot is sent as context. Image bytes from `generate_image` never go back to the model. Organizing sends metadata and at most 500 characters of text per file.
 - **Local fallback.** Search still works with no AI, and small talk never calls the AI.
 - **Logging.** The browser sends orchestrator steps and tool results to the server terminal through `/api/log`, so one terminal shows the whole flow.
 

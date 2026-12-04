@@ -36,7 +36,7 @@ What WinDos98 includes and what it does not. Status is based on `docs/PROGRESS.m
 - Upload one or more files from the host machine (PDF, TXT, MD, DOCX, PNG, JPG, JPEG), with an overwrite prompt. With several files, errors are listed in one message, and only the first name conflict gets an overwrite prompt (the rest are skipped).
 - AI metadata for files (title, description, category), with "Retry analysis".
 - Search (keywords, file type and date phrases such as "yesterday" or "last week") over file names and AI metadata, including PDF text. It runs locally and makes no AI call.
-- "Organize with AI": proposes moves from names and metadata only (never file content). You can uncheck or edit rows before applying.
+- "Organize with AI": groups files by shared theme into up to 8 specifically named folders, created next to the files. Files about one project are split by sub-topic (for example Recipes, Finances), and the current folder's name is never used as a theme. Existing folders are reused only when their theme matches. Each new folder needs at least 2 files, and files that fit no theme stay put. It sends names, any metadata, and up to 500 characters of each file's text (or its description). You can uncheck or edit rows before applying.
 
 ### Paint
 - Tools: pencil, brush, eraser, line, rectangle, ellipse, fill (flood fill).

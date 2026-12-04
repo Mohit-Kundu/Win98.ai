@@ -143,12 +143,16 @@ export const OrganizeFileSchema = z.object({
   description: z.string().optional(),
   category: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  /** Start of the file text (or its description when there is no text). Used to find themes. */
+  snippet: z.string().max(500).optional(),
 });
 export type OrganizeFile = z.infer<typeof OrganizeFileSchema>;
 
 export const OrganizeRequestSchema = z.object({
   files: z.array(OrganizeFileSchema).min(1).max(500),
   folders: z.array(z.string().max(1000)).max(1000),
+  /** Folder the files are in, when they all share one. New theme folders are created inside it. */
+  location: z.string().max(1000).optional(),
 });
 export type OrganizeRequest = z.infer<typeof OrganizeRequestSchema>;
 
