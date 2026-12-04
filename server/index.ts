@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import type { Express, NextFunction, Request, RequestHandler, Response } from 'express';
 import { createOpenRouterClientFromEnv } from './openrouter.js';
@@ -37,13 +39,39 @@ export const DEFAULT_PORT = 8787;
 export type AppOptions = ApiOptions & {
   /** Extra middleware mounted before /api (used by the mock AI to read x-mock-* headers). */
   middleware?: RequestHandler[];
+  /** When set, every request (pages and /api) needs HTTP Basic auth with this password. */
+  password?: string;
+  /** Basic auth user name. Defaults to "admin". */
+  username?: string;
+  /** Directory of the built frontend (Vite `dist/`). When set, it is served with an index.html fallback. */
+  staticDir?: string;
 };
+
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** HTTP Basic auth gate. Compares in constant time and never logs credentials. */
+export function basicAuth(username: string, password: string): RequestHandler {
+  return (req, res, next) => {
+    const [scheme, encoded] = (req.headers.authorization ?? '').split(' ');
+    if (scheme?.toLowerCase() === 'basic' && encoded) {
+      const decoded = Buffer.from(encoded, 'base64').toString();
+      const i = decoded.indexOf(':');
+      if (i >= 0 && safeEqual(decoded.slice(0, i), username) && safeEqual(decoded.slice(i + 1), password)) return next();
+    }
+    res.set('WWW-Authenticate', 'Basic realm="WinDos98", charset="UTF-8"').status(401).type('text/plain').send('Authentication required.');
+  };
+}
 
 /** App factory. The AI client is injected so tests and the mock AI (MOCK_GEMINI=1) can replace it. */
 export function createApp(opts: AppOptions): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestLogger);
+  if (opts.password) app.use(basicAuth(opts.username || 'admin', opts.password));
   app.use(express.json({ limit: BODY_LIMIT }));
   for (const mw of opts.middleware ?? []) app.use('/api', mw);
   app.use('/api', createApiRouter(opts));
@@ -51,6 +79,12 @@ export function createApp(opts: AppOptions): Express {
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { code: 'VALIDATION', message: 'Unknown endpoint.' } });
   });
+
+  if (opts.staticDir) {
+    const dir = opts.staticDir;
+    app.use(express.static(dir));
+    app.use((_req, res) => res.sendFile(path.join(dir, 'index.html')));
+  }
 
   // Body-parser errors (oversize, malformed JSON) and anything unexpected. Never leaks error text.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Express needs the 4-arg signature
@@ -92,7 +126,16 @@ export async function selectGeminiClient(
 export async function startServer(port = Number(process.env.PORT) || DEFAULT_PORT) {
   const { gemini, middleware } = await selectGeminiClient();
   const mocked = process.env.MOCK_GEMINI === '1' && gemini !== null && middleware.length > 0;
-  const app = createApp({ gemini, middleware });
+  const production = process.argv.includes('--production');
+  const password = process.env.APP_PASSWORD || undefined;
+  if (production && !password) log.warn('APP_PASSWORD is not set: the app is publicly accessible.');
+  const app = createApp({
+    gemini,
+    middleware,
+    password,
+    username: process.env.APP_USERNAME,
+    staticDir: production ? path.resolve(process.cwd(), 'dist') : undefined,
+  });
   return app.listen(port, () => {
     log.info(
       `AI proxy listening on http://localhost:${port} (AI ${gemini ? (mocked ? 'enabled: MOCK_GEMINI' : 'enabled: openrouter') : 'disabled: OPENROUTER_API_KEY not set'})`,

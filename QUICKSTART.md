@@ -1,4 +1,4 @@
-# Quick Start
+﻿# Quick Start
 
 ## Requirements
 
@@ -58,6 +58,8 @@ To try the AI offline with scripted replies, set `MOCK_GEMINI=1` the same way.
 | `MOCK_GEMINI` | unset | Set to `1` to use the scripted mock AI (development and tests). Ignored by `npm start`. |
 | `PORT` | `8787` | Proxy server port. |
 | `LOG_LEVEL` | `info` | Terminal log level: `debug`, `info`, `warn`, `error` or `silent`. |
+| `APP_PASSWORD` | unset | When set, every page and API request needs HTTP Basic auth with this password. |
+| `APP_USERNAME` | `admin` | Basic auth user name, used when `APP_PASSWORD` is set. |
 
 Logs print in the terminal that runs `npm run server`: each request with status and duration, model call latency and errors, and the browser's AI steps, tool results and caught errors. Prompts are not logged, long tool arguments are cut to 60 characters, and the API key is never logged.
 
@@ -66,7 +68,18 @@ Logs print in the terminal that runs `npm run server`: each request with status 
 npm run build
 npm start
 ```
-`npm run build` type checks and writes the bundle to `dist/`. `npm start` runs the proxy in production mode (mock disabled).
+`npm run build` type checks and writes the bundle to `dist/`. `npm start` runs the server in production mode (mock disabled). In production mode the server also serves the built desktop from `dist/`, so one process hosts the whole app. Set `APP_PASSWORD` to protect it with a password. Without it the server logs a warning and the app is public.
+
+## Host on Render
+Create a Render Web Service from the repository with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci && npx vite build` |
+| Start command | `npx tsx server/index.ts --production` |
+| Environment | `OPENROUTER_API_KEY`, `APP_PASSWORD`, optionally `APP_USERNAME`, plus any other variables from the table above. Set them in the Render dashboard, not in a committed `.env`. |
+
+Render sets `PORT` itself. Files live in each visitor's browser, so the free plan's temporary disk does not lose user data.
 
 ## Other commands
 | Command | What it does |
