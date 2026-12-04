@@ -42,6 +42,13 @@ afterEach(() => {
   unregisterApp('wordpad');
 });
 
+async function clickOrganize() {
+  fireEvent.click(screen.getByRole('button', { name: 'Organize with AI' }));
+  const notice = await screen.findByRole('dialog', { name: 'Privacy Notice' });
+  expect(notice.textContent).toContain('sensitive');
+  fireEvent.click(within(notice).getByText('Confirm'));
+}
+
 describe('Explorer', () => {
   it('lists files with type labels and shows live updates from other apps', async () => {
     await mkFile('C:\\Desktop\\note.txt');
@@ -201,7 +208,7 @@ describe('Explorer', () => {
     await openDesktopFolder();
     await screen.findByRole('option', { name: /go\.txt/ });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Organize with AI' }));
+    await clickOrganize();
     let dlg = await screen.findByRole('dialog', { name: 'Organize with AI' });
     expect(within(dlg).getByLabelText('Destination for go.txt')).toBeTruthy();
     expect(dlg.textContent).toContain('(new folder)');
@@ -209,7 +216,7 @@ describe('Explorer', () => {
     expect((await actions.readMetadata({ path: 'C:\\Desktop\\go.txt' })).ok).toBe(true);
     expect((await actions.readMetadata({ path: 'C:\\Desktop\\keep.txt' })).ok).toBe(true);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Organize with AI' }));
+    await clickOrganize();
     dlg = await screen.findByRole('dialog', { name: 'Organize with AI' });
     fireEvent.click(within(dlg).getByLabelText('Move keep.txt'));
     fireEvent.click(within(dlg).getByText('Move 1 file(s)'));
@@ -224,7 +231,7 @@ describe('Explorer', () => {
     await mkFile('C:\\Desktop\\solo.txt');
     vi.spyOn(aiClient, 'organize').mockResolvedValue({ ok: false, error: { code: 'AI_UNAVAILABLE', message: 'AI is down.' } });
     await openDesktopFolder();
-    fireEvent.click(screen.getByRole('button', { name: 'Organize with AI' }));
+    await clickOrganize();
     expect((await screen.findByRole('dialog', { name: 'Explorer' })).textContent).toContain('AI is down.');
     expect((await actions.readMetadata({ path: 'C:\\Desktop\\solo.txt' })).ok).toBe(true);
   });

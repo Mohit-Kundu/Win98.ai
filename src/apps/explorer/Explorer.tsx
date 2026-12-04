@@ -38,7 +38,11 @@ type Modal =
   | { kind: 'delete'; nodes: NodeRecord[] }
   | { kind: 'overwrite'; name: string; bytes: ArrayBuffer; mime: string; path: string }
   | { kind: 'properties'; nodeId: string }
+  | { kind: 'organizeNotice' }
   | { kind: 'organize'; proposal: OrganizeProposal };
+
+const ORGANIZE_NOTICE =
+  'File contents are sent to external LLMs. Do not use this feature with files having sensitive information.\n\nContinue?';
 
 function initialFolderId(launchArgs: unknown): string | null {
   const id = (launchArgs as { folderId?: unknown } | undefined)?.folderId;
@@ -331,7 +335,7 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           <UploadIcon />
           <span>Upload</span>
         </button>
-        <button type="button" className="explorer-tool-btn" disabled={organizing} onClick={() => void startOrganize()}>
+        <button type="button" className="explorer-tool-btn" disabled={organizing} onClick={() => setModal({ kind: 'organizeNotice' })}>
           <OrganizeIcon />
           <span>{organizing ? 'Organizing...' : 'Organize with AI'}</span>
         </button>
@@ -409,6 +413,16 @@ export function Explorer({ windowId, launchArgs }: AppProps) {
           title="Confirm Overwrite"
           message={`"${modal.name}" already exists. Do you want to replace it?`}
           onConfirm={() => void save(modal.path, modal.bytes, modal.mime, true)}
+          onCancel={() => setModal(null)}
+        />
+      )}
+      {modal?.kind === 'organizeNotice' && (
+        <ConfirmDialog
+          title="Privacy Notice"
+          message={ORGANIZE_NOTICE}
+          confirmLabel="Confirm"
+          cancelLabel="Cancel"
+          onConfirm={() => void startOrganize()}
           onCancel={() => setModal(null)}
         />
       )}
